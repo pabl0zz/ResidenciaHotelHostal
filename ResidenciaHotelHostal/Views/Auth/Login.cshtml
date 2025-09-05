@@ -1,0 +1,36 @@
+﻿@{
+    ViewData["Title"] = "Iniciar sesión";
+}
+
+<div class="auth-container">
+    <div class="auth-card">
+        <h2 class="auth-title">@ViewData["Title"]</h2>
+
+        @if (ViewBag.Error != null)
+        {
+            <div class="alert-danger-auth">@ViewBag.Error</div>
+        }
+
+        <form asp-action="Login" method="post">
+            <div class="mb-3">
+                <label for="correo" class="form-label">
+                    <i class="fas fa-envelope me-2"></i>Correo Electrónico
+                </label>
+                <input type="email" class="form-control" id="correo" name="correo"
+                       placeholder="ejemplo@correo.com" required />
+            </div>
+
+            <div class="mb-3">
+                <label for="password" class="form-label">
+                    <i class="fas fa-lock me-2"></i>Contraseña
+                </label>
+                <input type="password" class="form-control" id="password" name="password"
+                       placeholder="Ingresa tu contraseña" required />
+            </div>
+
+            <button type="submit" class="btn btn-auth">
+                <i class="fas fa-sign-in-alt me-2"></i>Ingresar al Sistema
+            </button>
+        </form>
+    </div>
+</div>

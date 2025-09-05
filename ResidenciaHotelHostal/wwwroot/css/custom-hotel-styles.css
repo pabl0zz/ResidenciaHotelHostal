@@ -1,0 +1,377 @@
+﻿/* =================================
+   HOTEL CASA VERDE - ESTILOS PERSONALIZADOS
+   Paleta: Naturaleza + Café + Cultura Local
+   ================================= */
+
+/* Importar Google Fonts */
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Pacifico&display=swap');
+
+/* Variables CSS para la paleta de colores */
+:root {
+    --cafe-oscuro: #4B2E2E;
+    --cafe-claro: #A67C52;
+    --verde-selva: #3B6B4A;
+    --beige-calido: #F7F3EF;
+    --crema: #FFF7E6;
+    --terracota: #D97B5C;
+    --blanco-suave: #FEFEFE;
+    --sombra-suave: 0 4px 15px rgba(75, 46, 46, 0.1);
+    --sombra-media: 0 8px 25px rgba(75, 46, 46, 0.15);
+}
+
+/* Tipografía base */
+body {
+    font-family: 'Poppins', sans-serif;
+    background-color: var(--beige-calido);
+    color: var(--cafe-oscuro);
+    line-height: 1.6;
+}
+
+h1, h2, h3, h4, h5, h6 {
+    font-weight: 600;
+    color: var(--cafe-oscuro);
+}
+
+/* Logo y marca principal */
+.navbar-brand {
+    font-family: 'Pacifico', cursive !important;
+    font-size: 1.8rem !important;
+    color: var(--crema) !important;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+    transition: all 0.3s ease;
+}
+
+    .navbar-brand:hover {
+        color: var(--terracota) !important;
+        transform: scale(1.05);
+    }
+
+/* =================================
+   NAVBAR PERSONALIZADA
+   ================================= */
+
+.navbar {
+    background: linear-gradient(135deg, var(--verde-selva) 0%, var(--cafe-oscuro) 100%) !important;
+    border: none !important;
+    box-shadow: var(--sombra-media);
+    padding: 1rem 0;
+}
+
+.navbar-nav .nav-link {
+    color: var(--crema) !important;
+    font-weight: 500;
+    margin: 0 0.5rem;
+    padding: 0.75rem 1rem !important;
+    border-radius: 8px;
+    transition: all 0.3s ease;
+}
+
+    .navbar-nav .nav-link:hover {
+        background-color: var(--cafe-claro) !important;
+        color: var(--blanco-suave) !important;
+        transform: translateY(-2px);
+    }
+
+/* Dropdowns del navbar */
+.dropdown-menu {
+    background-color: var(--crema);
+    border: 2px solid var(--cafe-claro);
+    border-radius: 12px;
+    box-shadow: var(--sombra-media);
+    margin-top: 0.5rem;
+}
+
+.dropdown-item {
+    color: var(--cafe-oscuro);
+    padding: 0.75rem 1.5rem;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+    .dropdown-item:hover {
+        background-color: var(--beige-calido);
+        color: var(--verde-selva);
+        transform: translateX(5px);
+    }
+
+.dropdown-divider {
+    border-color: var(--cafe-claro);
+    margin: 0.5rem 0;
+}
+
+/* =================================
+   ALERTAS Y NOTIFICACIONES
+   ================================= */
+
+.alert-success {
+    background: linear-gradient(45deg, var(--crema), var(--beige-calido));
+    border: 2px solid var(--cafe-claro);
+    border-radius: 15px;
+    color: var(--cafe-oscuro);
+    font-weight: 500;
+    box-shadow: var(--sombra-suave);
+}
+
+    .alert-success strong {
+        color: var(--verde-selva);
+        font-weight: 700;
+    }
+
+.btn-close {
+    filter: hue-rotate(30deg);
+}
+
+/* =================================
+   BOTONES PERSONALIZADOS
+   ================================= */
+
+.btn-primary {
+    background: linear-gradient(45deg, var(--cafe-oscuro), var(--cafe-claro));
+    border: none;
+    border-radius: 10px;
+    font-weight: 600;
+    padding: 0.75rem 2rem;
+    box-shadow: var(--sombra-suave);
+    transition: all 0.3s ease;
+}
+
+    .btn-primary:hover {
+        background: linear-gradient(45deg, var(--cafe-claro), var(--terracota));
+        transform: translateY(-3px);
+        box-shadow: var(--sombra-media);
+    }
+
+.btn-success {
+    background: linear-gradient(45deg, var(--verde-selva), var(--cafe-claro));
+    border: none;
+    border-radius: 10px;
+    font-weight: 600;
+    padding: 0.75rem 2rem;
+    box-shadow: var(--sombra-suave);
+    transition: all 0.3s ease;
+}
+
+    .btn-success:hover {
+        background: linear-gradient(45deg, var(--terracota), var(--cafe-oscuro));
+        transform: translateY(-3px);
+        box-shadow: var(--sombra-media);
+    }
+
+.btn-outline-primary {
+    border: 2px solid var(--cafe-oscuro);
+    color: var(--cafe-oscuro);
+    background: transparent;
+    border-radius: 10px;
+    font-weight: 600;
+    padding: 0.75rem 2rem;
+    transition: all 0.3s ease;
+}
+
+    .btn-outline-primary:hover {
+        background: var(--cafe-oscuro);
+        color: var(--crema);
+        transform: translateY(-2px);
+    }
+
+/* =================================
+   TARJETAS Y CONTENEDORES
+   ================================= */
+
+.card {
+    background: var(--crema);
+    border: 2px solid var(--cafe-claro);
+    border-radius: 15px;
+    box-shadow: var(--sombra-suave);
+    transition: all 0.3s ease;
+    overflow: hidden;
+}
+
+    .card:hover {
+        transform: translateY(-5px);
+        box-shadow: var(--sombra-media);
+    }
+
+.card-header {
+    background: linear-gradient(45deg, var(--verde-selva), var(--cafe-claro));
+    color: var(--crema);
+    font-weight: 600;
+    border: none;
+    padding: 1.25rem;
+}
+
+.card-body {
+    padding: 2rem;
+}
+
+/* =================================
+   FORMULARIOS
+   ================================= */
+
+.form-control {
+    border: 2px solid var(--cafe-claro);
+    border-radius: 10px;
+    background-color: var(--blanco-suave);
+    color: var(--cafe-oscuro);
+    padding: 0.75rem 1rem;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+    .form-control:focus {
+        border-color: var(--verde-selva);
+        box-shadow: 0 0 0 0.25rem rgba(59, 107, 74, 0.25);
+        background-color: var(--crema);
+    }
+
+.form-label {
+    color: var(--cafe-oscuro);
+    font-weight: 600;
+    margin-bottom: 0.75rem;
+}
+
+/* =================================
+   TABLAS
+   ================================= */
+
+.table {
+    background-color: var(--blanco-suave);
+    border-radius: 15px;
+    overflow: hidden;
+    box-shadow: var(--sombra-suave);
+}
+
+    .table thead th {
+        background: linear-gradient(45deg, var(--cafe-oscuro), var(--cafe-claro));
+        color: var(--crema);
+        font-weight: 600;
+        border: none;
+        padding: 1rem;
+    }
+
+    .table tbody tr {
+        border-bottom: 1px solid var(--beige-calido);
+        transition: all 0.3s ease;
+    }
+
+        .table tbody tr:hover {
+            background-color: var(--crema);
+            transform: scale(1.02);
+        }
+
+    .table tbody td {
+        padding: 1rem;
+        color: var(--cafe-oscuro);
+        font-weight: 500;
+    }
+
+/* =================================
+   FOOTER
+   ================================= */
+
+.footer {
+    background: linear-gradient(135deg, var(--cafe-oscuro) 0%, var(--verde-selva) 100%);
+    color: var(--crema);
+    border-top: 4px solid var(--terracota);
+    padding: 2rem 0;
+    margin-top: 3rem;
+    text-align: center;
+    font-weight: 500;
+}
+
+/* =================================
+   EFECTOS ESPECIALES
+   ================================= */
+
+/* Animación sutil para elementos importantes */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.container {
+    animation: fadeInUp 0.8s ease-out;
+}
+
+/* Hover effect para elementos interactivos */
+.hover-lift {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+    .hover-lift:hover {
+        transform: translateY(-5px);
+        box-shadow: var(--sombra-media);
+    }
+
+/* =================================
+   RESPONSIVE DESIGN
+   ================================= */
+
+@media (max-width: 768px) {
+    .navbar-brand {
+        font-size: 1.5rem !important;
+    }
+
+    .container {
+        padding: 0 1rem;
+    }
+
+    .card {
+        margin-bottom: 1rem;
+    }
+
+    .btn {
+        padding: 0.5rem 1.5rem;
+        font-size: 0.9rem;
+    }
+}
+
+/* =================================
+   CLASES UTILITARIAS PERSONALIZADAS
+   ================================= */
+
+.bg-cafe-oscuro {
+    background-color: var(--cafe-oscuro) !important;
+}
+
+.bg-cafe-claro {
+    background-color: var(--cafe-claro) !important;
+}
+
+.bg-verde-selva {
+    background-color: var(--verde-selva) !important;
+}
+
+.bg-beige-calido {
+    background-color: var(--beige-calido) !important;
+}
+
+.bg-crema {
+    background-color: var(--crema) !important;
+}
+
+.bg-terracota {
+    background-color: var(--terracota) !important;
+}
+
+.text-cafe-oscuro {
+    color: var(--cafe-oscuro) !important;
+}
+
+.text-cafe-claro {
+    color: var(--cafe-claro) !important;
+}
+
+.text-verde-selva {
+    color: var(--verde-selva) !important;
+}
+
+.text-terracota {
+    color: var(--terracota) !important;
+}
