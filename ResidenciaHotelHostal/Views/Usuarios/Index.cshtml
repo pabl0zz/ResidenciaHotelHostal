@@ -2,126 +2,100 @@
 @{
     ViewData["Title"] = "Gestión de Usuarios";
 }
-
-<div class="page-header">
-    <h1 class="page-title">
-        <i class="fas fa-users me-3"></i>Gestión de Usuarios
-    </h1>
-    <p class="page-subtitle">Administra los usuarios del sistema Hotel Casa Verde</p>
-</div>
-
-<div class="action-bar">
-    <div>
-        <span class="text-muted">
-            <i class="fas fa-info-circle me-1"></i>
-            Total de usuarios: <strong>@Model.Count()</strong>
-        </span>
+<div class="content-wrapper fade-in">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="auth-title">@ViewData["Title"]</h1>
+        <a asp-action="Create" class="btn btn-auth">
+            <i class="fas fa-user-plus me-2"></i>Nuevo Usuario
+        </a>
     </div>
-    <a asp-action="Create" class="btn-crear">
-        <i class="fas fa-user-plus"></i>Crear Nuevo Usuario
-    </a>
-</div>
-
-<div class="table-container">
-    <div class="table-responsive-stack">
-        <table class="table table-verde">
-            <thead>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle shadow-sm bg-white rounded">
+            <thead class="bg-verde-claro text-white">
                 <tr>
-                    <th>
-                        <i class="fas fa-user me-1"></i>
-                        @Html.DisplayNameFor(model => model.Nombre)
-                    </th>
-                    <th>
-                        <i class="fas fa-user me-1"></i>
-                        @Html.DisplayNameFor(model => model.Apellido)
-                    </th>
-                    <th>
-                        <i class="fas fa-envelope me-1"></i>
-                        @Html.DisplayNameFor(model => model.Correo)
-                    </th>
-                    <th>
-                        <i class="fas fa-phone me-1"></i>
-                        @Html.DisplayNameFor(model => model.Telefono)
-                    </th>
-                    <th>
-                        <i class="fas fa-shield-alt me-1"></i>
-                        @Html.DisplayNameFor(model => model.Rol)
-                    </th>
-                    <th>
-                        <i class="fas fa-calendar me-1"></i>
-                        @Html.DisplayNameFor(model => model.CreadoEn)
-                    </th>
-                    <th>
-                        <i class="fas fa-cogs"></i> Acciones
-                    </th>
+                    <th>@Html.DisplayNameFor(model => model.Nombre)</th>
+                    <th>@Html.DisplayNameFor(model => model.Apellido)</th>
+                    <th>@Html.DisplayNameFor(model => model.Correo)</th>
+                    <th>@Html.DisplayNameFor(model => model.Telefono)</th>
+                    <th>@Html.DisplayNameFor(model => model.Rol)</th>
+                    <th>@Html.DisplayNameFor(model => model.CreadoEn)</th>
+                    <th class="text-center">Acciones</th>
                 </tr>
             </thead>
             <tbody>
                 @foreach (var item in Model)
                 {
                     <tr>
-                        <td data-label="Nombre">
-                            @Html.DisplayFor(modelItem => item.Nombre)
-                        </td>
-                        <td data-label="Apellido">
-                            @Html.DisplayFor(modelItem => item.Apellido)
-                        </td>
-                        <td data-label="Correo">
-                            <i class="fas fa-at text-muted me-1"></i>
-                            @Html.DisplayFor(modelItem => item.Correo)
-                        </td>
-                        <td data-label="Teléfono">
-                            <i class="fas fa-phone text-muted me-1"></i>
-                            @Html.DisplayFor(modelItem => item.Telefono)
-                        </td>
-                        <td data-label="Rol">
-                            <span class="role-badge role-@item.Rol.ToLower()">
-                                @if (item.Rol == "Admin")
-                                {
-                                    <i class="fas fa-crown me-1"></i>
-                                }
-                                else if (item.Rol == "Recepcionista")
-                                {
-                                    <i class="fas fa-concierge-bell me-1"></i>
-                                }
-                                else
-                                {
-                                    <i class="fas fa-user-tie me-1"></i>
-                                }
-                                @Html.DisplayFor(modelItem => item.Rol)
+                        <td>@Html.DisplayFor(modelItem => item.Nombre)</td>
+                        <td>@Html.DisplayFor(modelItem => item.Apellido)</td>
+                        <td>@Html.DisplayFor(modelItem => item.Correo)</td>
+                        <td>@Html.DisplayFor(modelItem => item.Telefono)</td>
+                        <td>
+                            <span class="badge text-white @(item.Rol == "Admin" ? "bg-danger" : item.Rol == "Recepcionista" ? "bg-primary" : "bg-secondary")">
+                                @item.Rol
                             </span>
                         </td>
-                        <td data-label="Creado En">
-                            <i class="fas fa-calendar-alt text-muted me-1"></i>
-                            @item.CreadoEn.ToString("dd/MM/yyyy")
-                        </td>
-                        <td data-label="Acciones">
-                            <div class="action-buttons">
-                                <a asp-action="Edit" asp-route-id="@item.Id" class="btn-action btn-edit">
-                                    <i class="fas fa-edit"></i> Editar
-                                </a>
-                                <a asp-action="Details" asp-route-id="@item.Id" class="btn-action btn-details">
-                                    <i class="fas fa-eye"></i> Ver
-                                </a>
-                                <a asp-action="Delete" asp-route-id="@item.Id" class="btn-action btn-delete">
-                                    <i class="fas fa-trash"></i> Eliminar
-                                </a>
-                            </div>
+                        <td>@item.CreadoEn.ToString("dd/MM/yyyy")</td>
+                        <td class="text-center">
+                            @*       <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-casa-verde me-1">
+                                <i class="fas fa-edit me-1"></i>Editar
+                            </a> *@
+                            <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-info text-white me-1">
+                                <i class="fas fa-eye me-1"></i>Ver
+                            </a>
+                            <button type="button"
+                                    class="btn btn-sm btn-danger"
+                                    onclick="abrirModalEliminarUsuario(@item.Id)">
+                                <i class="fas fa-trash-alt me-1"></i>Eliminar
+                            </button>
                         </td>
                     </tr>
                 }
             </tbody>
         </table>
     </div>
+    @if (!Model.Any())
+    {
+        <div class="text-center mt-4">
+            <div class="alert alert-info-verde">
+                <i class="fas fa-info-circle me-2"></i>
+                No hay usuarios registrados en el sistema.
+                <a asp-action="Create" class="alert-link">¡Crear el primer usuario!</a>
+            </div>
+        </div>
+    }
 </div>
 
-@if (!Model.Any())
-{
-    <div class="text-center mt-4">
-        <div class="alert alert-info-verde">
-            <i class="fas fa-info-circle me-2"></i>
-            No hay usuarios registrados en el sistema.
-            <a asp-action="Create" class="alert-link">¡Crear el primer usuario!</a>
+@section Scripts {
+    <!-- Modal de eliminación -->
+    <div class="modal fade" id="modalEliminarUsuario" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content" id="modalEliminarUsuarioContent">
+                <div class="text-center p-4">
+                    <div class="spinner-border text-danger" role="status">
+                        <span class="visually-hidden">Cargando...</span>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
+
+    <script>
+        function abrirModalEliminarUsuario(id) {
+            fetch(`/Usuarios/Delete/${id}`, {
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            })
+            .then(response => response.text())
+            .then(html => {
+                document.getElementById('modalEliminarUsuarioContent').innerHTML = html;
+                new bootstrap.Modal(document.getElementById('modalEliminarUsuario')).show();
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Error al cargar el modal');
+            });
+        }
+    </script>
 }

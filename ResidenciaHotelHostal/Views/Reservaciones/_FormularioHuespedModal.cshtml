@@ -1,0 +1,42 @@
+﻿@model ResidenciaHotelHostal.Models.Huesped
+<div class="tab-pane fade" id="nuevo-pane">
+    <form id="formNuevoHuesped">
+        <div class="mb-3">
+            <label class="form-label">Nombre *</label>
+            <input type="text" class="form-control" id="nuevoNombre" required />
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Apellido *</label>
+            <input type="text" class="form-control" id="nuevoApellido" required />
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Correo</label>
+            <input type="email" class="form-control" id="nuevoCorreo" />
+        </div>
+
+        <!-- TELÉFONO CON CÓDIGO DE PAÍS -->
+        <div class="mb-3">
+            <label class="form-label">Teléfono *</label>
+            <div class="input-group">
+                <select class="form-select" id="nuevoCodigoPais" style="max-width: 120px;">
+                    <option value="+52" selected>🇲🇽 +52</option>
+                    <option value="+1">🇺🇸 +1</option>
+                    <option value="+34">🇪🇸 +34</option>
+                    <option value="+54">🇦🇷 +54</option>
+                    <option value="+57">🇨🇴 +57</option>
+                </select>
+                <input type="tel" class="form-control" id="nuevoNumeroTelefono"
+                       placeholder="10 dígitos" maxlength="10" required />
+            </div>
+            <span id="nuevoErrorTelefono" class="text-danger" style="display: none;"></span>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Dirección</label>
+            <textarea class="form-control" id="nuevaDireccion" rows="2"></textarea>
+        </div>
+        <button type="submit" class="btn btn-success w-100">
+            <i class="bi bi-person-plus"></i> Crear y Seleccionar Huésped
+        </button>
+    </form>
+</div>

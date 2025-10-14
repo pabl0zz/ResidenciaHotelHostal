@@ -9,11 +9,11 @@ using ResidenciaHotelHostal.Models;
 
 namespace ResidenciaHotelHostal.Controllers
 {
-    public class Usuarios : Controller
+    public class UsuariosController : Controller
     {
         private readonly HotelDbContext _context;
 
-        public Usuarios(HotelDbContext context)
+        public UsuariosController(HotelDbContext context)
         {
             _context = context;
         }
@@ -49,18 +49,41 @@ namespace ResidenciaHotelHostal.Controllers
         }
 
         // POST: Usuarios/Create
-        // To protect from overposting attacks, enable the specific properties you want to bind to.
-        // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create([Bind("Id,Nombre,Apellido,Correo,Telefono,Password,Rol,CreadoEn")] Usuario usuario)
         {
+            // Validación: La contraseña es obligatoria en la creación
+            if (string.IsNullOrWhiteSpace(usuario.Password))
+            {
+                ModelState.AddModelError("Password", "La contraseña es obligatoria");
+            }
+
+            // Validación: Correo duplicado
+            var correoExistente = await _context.Usuarios
+                .AnyAsync(u => u.Correo.ToLower() == usuario.Correo.ToLower());
+            if (correoExistente)
+            {
+                ModelState.AddModelError("Correo", "Este correo electrónico ya está registrado");
+            }
+
+            // Validación: Nombre y apellido duplicados
+            var usuarioExistente = await _context.Usuarios
+                .AnyAsync(u => u.Nombre.ToLower() == usuario.Nombre.ToLower()
+                    && u.Apellido.ToLower() == usuario.Apellido.ToLower());
+            if (usuarioExistente)
+            {
+                ModelState.AddModelError("Nombre", "Un usuario con este nombre y apellido ya existe");
+            }
+
             if (ModelState.IsValid)
             {
+                usuario.CreadoEn = DateTime.Now;
                 _context.Add(usuario);
                 await _context.SaveChangesAsync();
                 return RedirectToAction(nameof(Index));
             }
+
             return View(usuario);
         }
 
@@ -77,12 +100,13 @@ namespace ResidenciaHotelHostal.Controllers
             {
                 return NotFound();
             }
+
+            ViewBag.Roles = new SelectList(new[] { "Admin", "Recepcionista", "Supervisor de Inventario" }, usuario.Rol);
+
             return View(usuario);
         }
 
         // POST: Usuarios/Edit/5
-        // To protect from overposting attacks, enable the specific properties you want to bind to.
-        // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(int id, [Bind("Id,Nombre,Apellido,Correo,Telefono,Password,Rol,CreadoEn")] Usuario usuario)
@@ -90,6 +114,38 @@ namespace ResidenciaHotelHostal.Controllers
             if (id != usuario.Id)
             {
                 return NotFound();
+            }
+
+            // Obtener el usuario existente
+            var usuarioExistente = await _context.Usuarios.FindAsync(id);
+            if (usuarioExistente == null)
+            {
+                return NotFound();
+            }
+
+            // Si la contraseña está vacía, mantener la contraseña anterior
+            if (string.IsNullOrWhiteSpace(usuario.Password))
+            {
+                usuario.Password = usuarioExistente.Password;
+                ModelState.Remove("Password");
+            }
+
+            // Validación: Correo duplicado (excluyendo el usuario actual)
+            var correoExistenteDuplicado = await _context.Usuarios
+                .AnyAsync(u => u.Correo.ToLower() == usuario.Correo.ToLower() && u.Id != usuario.Id);
+            if (correoExistenteDuplicado)
+            {
+                ModelState.AddModelError("Correo", "Este correo electrónico ya está registrado");
+            }
+
+            // Validación: Nombre y apellido duplicados (excluyendo el usuario actual)
+            var usuarioDuplicado = await _context.Usuarios
+                .AnyAsync(u => u.Nombre.ToLower() == usuario.Nombre.ToLower()
+                    && u.Apellido.ToLower() == usuario.Apellido.ToLower()
+                    && u.Id != usuario.Id);
+            if (usuarioDuplicado)
+            {
+                ModelState.AddModelError("Nombre", "Un usuario con este nombre y apellido ya existe");
             }
 
             if (ModelState.IsValid)
@@ -112,6 +168,8 @@ namespace ResidenciaHotelHostal.Controllers
                 }
                 return RedirectToAction(nameof(Index));
             }
+
+            ViewBag.Roles = new SelectList(new[] { "Admin", "Recepcionista", "Supervisor de Inventario" }, usuario.Rol);
             return View(usuario);
         }
 
@@ -125,9 +183,16 @@ namespace ResidenciaHotelHostal.Controllers
 
             var usuario = await _context.Usuarios
                 .FirstOrDefaultAsync(m => m.Id == id);
+
             if (usuario == null)
             {
                 return NotFound();
+            }
+
+            // Si es una petición AJAX, devolver solo el contenido del modal
+            if (Request.Headers["X-Requested-With"] == "XMLHttpRequest")
+            {
+                return PartialView(usuario);
             }
 
             return View(usuario);
@@ -143,10 +208,12 @@ namespace ResidenciaHotelHostal.Controllers
             {
                 _context.Usuarios.Remove(usuario);
             }
-
             await _context.SaveChangesAsync();
             return RedirectToAction(nameof(Index));
         }
+
+
+
 
         private bool UsuarioExists(int id)
         {

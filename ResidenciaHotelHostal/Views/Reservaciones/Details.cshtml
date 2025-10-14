@@ -1,0 +1,276 @@
+﻿@model ResidenciaHotelHostal.Models.Reservacion
+
+@{
+    ViewData["Title"] = "Detalles de la Reservación";
+}
+
+<div class="content-wrapper fade-in">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="auth-title">@ViewData["Title"]</h1>
+        <div>
+            <a asp-action="Edit" asp-route-id="@Model?.Id" class="btn btn-casa-verde me-2">
+                <i class="fas fa-edit me-1"></i>Editar
+            </a>
+            <a asp-action="Index" class="btn btn-secondary">
+                <i class="fas fa-arrow-left me-1"></i>Volver
+            </a>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Card Principal - Información de la Reservación -->
+        <div class="col-lg-8 mb-4">
+            <div class="card shadow-sm">
+                <div class="card-header bg-verde-claro text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-calendar-check me-2"></i>Información de la Reservación
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <dl class="row mb-0">
+                        <dt class="col-sm-4 mb-3">
+                            <i class="fas fa-hashtag me-2 text-verde-principal"></i>ID de Reservación
+                        </dt>
+                        <dd class="col-sm-8 mb-3">
+                            <span class="badge bg-secondary fs-6">@Model.Id</span>
+                        </dd>
+
+                        <dt class="col-sm-4 mb-3">
+                            <i class="fas fa-calendar-alt me-2 text-verde-principal"></i>Fecha de Reserva
+                        </dt>
+                        <dd class="col-sm-8 mb-3">
+                            @Model.FechaReserva.ToString("dd/MM/yyyy HH:mm")
+                        </dd>
+
+                        <dt class="col-sm-4 mb-3">
+                            <i class="fas fa-calendar-check me-2 text-verde-principal"></i>Fecha de Entrada
+                        </dt>
+                        <dd class="col-sm-8 mb-3">
+                            <strong class="text-success">@Model.FechaEntrada.ToString("dddd, dd 'de' MMMM 'de' yyyy", new System.Globalization.CultureInfo("es-MX"))</strong>
+                        </dd>
+
+                        <dt class="col-sm-4 mb-3">
+                            <i class="fas fa-calendar-times me-2 text-verde-principal"></i>Fecha de Salida
+                        </dt>
+                        <dd class="col-sm-8 mb-3">
+                            <strong class="text-warning">@Model.FechaSalida.ToString("dddd, dd 'de' MMMM 'de' yyyy", new System.Globalization.CultureInfo("es-MX"))</strong>
+                        </dd>
+
+                        <dt class="col-sm-4 mb-3">
+                            <i class="fas fa-moon me-2 text-verde-principal"></i>Duración
+                        </dt>
+                        <dd class="col-sm-8 mb-3">
+                            @{
+                                var noches = (Model.FechaSalida - Model.FechaEntrada).Days;
+                            }
+                            <span class="badge bg-info">@noches noche(s)</span>
+                        </dd>
+
+                        <dt class="col-sm-4 mb-3">
+                            <i class="fas fa-users me-2 text-verde-principal"></i>Cantidad de Personas
+                        </dt>
+                        <dd class="col-sm-8 mb-3">
+                            @Model.CantidadPersonas persona(s)
+                        </dd>
+
+                        <dt class="col-sm-4 mb-3">
+                            <i class="fas fa-info-circle me-2 text-verde-principal"></i>Estado
+                        </dt>
+                        <dd class="col-sm-8 mb-3">
+                            @if (Model.Estado == "Confirmada")
+                            {
+                                <span class="badge bg-success">
+                                    <i class="fas fa-check-circle me-1"></i>Confirmada
+                                </span>
+                            }
+                            else if (Model.Estado == "Pendiente")
+                            {
+                                <span class="badge bg-warning text-dark">
+                                    <i class="fas fa-clock me-1"></i>Pendiente
+                                </span>
+                            }
+                            else if (Model.Estado == "CheckIn")
+                            {
+                                <span class="badge bg-primary">
+                                    <i class="fas fa-sign-in-alt me-1"></i>Check-In
+                                </span>
+                            }
+                            else if (Model.Estado == "Completada")
+                            {
+                                <span class="badge bg-secondary">
+                                    <i class="fas fa-check-double me-1"></i>Completada
+                                </span>
+                            }
+                            else if (Model.Estado == "Cancelada")
+                            {
+                                <span class="badge bg-danger">
+                                    <i class="fas fa-times-circle me-1"></i>Cancelada
+                                </span>
+                            }
+                        </dd>
+
+                        <dt class="col-sm-4 mb-0">
+                            <i class="fas fa-clock me-2 text-verde-principal"></i>Creado el
+                        </dt>
+                        <dd class="col-sm-8 mb-0">
+                            @Model.CreadoEn.ToString("dd/MM/yyyy HH:mm")
+                        </dd>
+                    </dl>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar con Información Adicional -->
+        <div class="col-lg-4">
+            <!-- Card Huésped -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-verde-claro text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-user me-2"></i>Huésped
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <h6 class="card-title text-verde-principal">
+                        <i class="fas fa-user-circle me-2"></i>@Model.Huesped.Nombre @Model.Huesped.Apellido
+                    </h6>
+                    <hr>
+                    <p class="mb-2">
+                        <i class="fas fa-phone me-2 text-muted"></i>
+                        <strong>Teléfono:</strong><br>
+                        <a href="tel:@Model.Huesped.Telefono" class="text-decoration-none">@Model.Huesped.Telefono</a>
+                    </p>
+                    <p class="mb-2">
+                        <i class="fas fa-envelope me-2 text-muted"></i>
+                        <strong>Correo:</strong><br>
+                        <a href="mailto:@Model.Huesped.Correo" class="text-decoration-none">@Model.Huesped.Correo</a>
+                    </p>
+                    @if (!string.IsNullOrEmpty(Model.Huesped.Direccion))
+                    {
+                        <p class="mb-0">
+                            <i class="fas fa-map-marker-alt me-2 text-muted"></i>
+                            <strong>Dirección:</strong><br>
+                            @Model.Huesped.Direccion
+                        </p>
+                    }
+                    <div class="mt-3">
+                        <a asp-controller="Huespeds" asp-action="Details" asp-route-id="@Model.Huesped.Id" class="btn btn-sm btn-outline-primary w-100">
+                            <i class="fas fa-eye me-1"></i>Ver Perfil Completo
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card Habitación -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-verde-claro text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-bed me-2"></i>Habitación
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <h6 class="card-title text-verde-principal">
+                        <i class="fas fa-door-open me-2"></i>Habitación @Model.Habitacion.Numero
+                    </h6>
+                    <hr>
+                    <p class="mb-2">
+                        <i class="fas fa-tag me-2 text-muted"></i>
+                        <strong>Tipo:</strong> @Model.Habitacion.Tipo
+                    </p>
+                    <p class="mb-2">
+                        <i class="fas fa-dollar-sign me-2 text-muted"></i>
+                        <strong>Precio:</strong> $@Model.Habitacion.Precio
+                    </p>
+                    <p class="mb-2">
+                        <i class="fas fa-users me-2 text-muted"></i>
+                        <strong>Capacidad:</strong> @Model.Habitacion.Capacidad persona(s)
+                    </p>
+                    <p class="mb-0">
+                        <i class="fas fa-info-circle me-2 text-muted"></i>
+                        <strong>Estado:</strong>
+                        @if (Model.Habitacion.Estado == "Disponible")
+                        {
+                            <span class="badge bg-success">Disponible</span>
+                        }
+                        else if (Model.Habitacion.Estado == "No Disponible")
+                        {
+                            <span class="badge bg-danger">No Disponible</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-warning text-dark">En Reparación</span>
+                        }
+                    </p>
+                    <div class="mt-3">
+                        <a asp-controller="Habitacions" asp-action="Details" asp-route-id="@Model.Habitacion.Id" class="btn btn-sm btn-outline-primary w-100">
+                            <i class="fas fa-eye me-1"></i>Ver Detalles
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card Usuario (si existe) -->
+            @if (Model.Usuario != null)
+            {
+                <div class="card shadow-sm">
+                    <div class="card-header bg-verde-claro text-white">
+                        <h5 class="mb-0">
+                            <i class="fas fa-user-tie me-2"></i>Usuario Responsable
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <p class="mb-0">
+                            <i class="fas fa-user-circle me-2 text-verde-principal"></i>
+                            <strong>@Model.Usuario.Nombre</strong>
+                        </p>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+
+    <!-- Card de Resumen Total -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card shadow-sm border-success">
+                <div class="card-body bg-light">
+                    <div class="row align-items-center">
+                        <div class="col-md-8">
+                            <h5 class="mb-2">
+                                <i class="fas fa-file-invoice-dollar me-2 text-verde-principal"></i>Resumen Financiero
+                            </h5>
+                            <p class="mb-1">
+                                <strong>Precio por noche:</strong> $@Model.Habitacion.Precio
+                            </p>
+                            <p class="mb-0">
+                                <strong>Cantidad de noches:</strong> @noches noche(s)
+                            </p>
+                        </div>
+                        <div class="col-md-4 text-md-end">
+                            <h5 class="mb-1">Total:</h5>
+                            <h2 class="text-success mb-0 fw-bold">
+                                <i class="fas fa-dollar-sign"></i>@((Model.Habitacion.Precio * noches).ToString("N2"))
+                            </h2>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Botones de Acción -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="d-flex gap-2 justify-content-end">
+                <a asp-action="Index" class="btn btn-secondary">
+                    <i class="fas fa-list me-1"></i>Ver Todas las Reservaciones
+                </a>
+                <a asp-action="Calendario" class="btn btn-info">
+                    <i class="fas fa-calendar-alt me-1"></i>Ir al Calendario
+                </a>
+                <a asp-action="Edit" asp-route-id="@Model?.Id" class="btn btn-casa-verde">
+                    <i class="fas fa-edit me-1"></i>Editar Reservación
+                </a>
+            </div>
+        </div>
+    </div>
+</div>

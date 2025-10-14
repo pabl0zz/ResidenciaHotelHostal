@@ -3,126 +3,92 @@
     ViewData["Title"] = "Crear Usuario";
 }
 
-<div class="page-header">
-    <h1 class="page-title">
-        <i class="fas fa-user-plus me-3"></i>Crear Nuevo Usuario
-    </h1>
-    <p class="page-subtitle">Registra un nuevo usuario en el sistema Hotel Casa Verde</p>
-</div>
+<div class="container-fluid my-5">
+    <div class="content-wrapper fade-in mx-auto" style="max-width: 95%;">
+        <h2 class="auth-title text-center mb-4">
+            <i class="fas fa-user-plus me-2"></i>@ViewData["Title"]
+        </h2>
 
-<div class="form-container">
-    <div class="form-card">
         <form asp-action="Create">
-            <div asp-validation-summary="ModelOnly" class="validation-summary-errors"></div>
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger-auth mb-4"></div>
 
-            <!-- Información Personal -->
-            <div class="mb-4">
-                <h5 class="text-verde-principal mb-3">
-                    <i class="fas fa-user-circle me-2"></i>Información Personal
-                </h5>
+            <div class="row g-4">
 
-                <div class="row">
-                    <div class="col-md-6">
-                        <div class="form-group-verde">
-                            <label asp-for="Nombre" class="control-label">
-                                <i class="fas fa-user"></i>
-                                Nombre
-                            </label>
-                            <input asp-for="Nombre" class="form-control" placeholder="Ingresa el nombre" />
-                            <span asp-validation-for="Nombre" class="text-danger"></span>
-                        </div>
-                    </div>
-                    <div class="col-md-6">
-                        <div class="form-group-verde">
-                            <label asp-for="Apellido" class="control-label">
-                                <i class="fas fa-user"></i>
-                                Apellido
-                            </label>
-                            <input asp-for="Apellido" class="form-control" placeholder="Ingresa el apellido" />
-                            <span asp-validation-for="Apellido" class="text-danger"></span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Información de Contacto -->
-            <div class="mb-4">
-                <h5 class="text-verde-principal mb-3">
-                    <i class="fas fa-address-card me-2"></i>Información de Contacto
-                </h5>
-
-                <div class="form-group-verde">
-                    <label asp-for="Correo" class="control-label">
-                        <i class="fas fa-envelope"></i>
-                        Correo Electrónico
+                <!-- Información Personal -->
+                <div class="col-lg-6 col-12">
+                    <label asp-for="Nombre" class="form-label text-verde-principal">
+                        <i class="fas fa-user me-1"></i>Nombre
                     </label>
-                    <input asp-for="Correo" class="form-control" type="email"
-                           placeholder="ejemplo@correo.com" />
-                    <span asp-validation-for="Correo" class="text-danger"></span>
-                    <small class="form-text-verde">Este será usado para iniciar sesión</small>
+                    <input asp-for="Nombre" class="form-control" placeholder="Ingresa el nombre" />
+                    <span asp-validation-for="Nombre" class="text-danger small"></span>
                 </div>
 
-                <div class="form-group-verde">
-                    <label asp-for="Telefono" class="control-label">
-                        <i class="fas fa-phone"></i>
-                        Teléfono
+                <div class="col-lg-6 col-12">
+                    <label asp-for="Apellido" class="form-label text-verde-principal">
+                        <i class="fas fa-user me-1"></i>Apellido
                     </label>
-                    <input asp-for="Telefono" class="form-control" type="tel"
-                           placeholder="(481) 123-4567" />
-                    <span asp-validation-for="Telefono" class="text-danger"></span>
+                    <input asp-for="Apellido" class="form-control" placeholder="Ingresa el apellido" />
+                    <span asp-validation-for="Apellido" class="text-danger small"></span>
                 </div>
-            </div>
 
-            <!-- Información de Acceso -->
-            <div class="mb-4">
-                <h5 class="text-verde-principal mb-3">
-                    <i class="fas fa-shield-alt me-2"></i>Información de Acceso
-                </h5>
-
-                <div class="form-group-verde">
-                    <label asp-for="Password" class="control-label">
-                        <i class="fas fa-lock"></i>
-                        Contraseña
+                <!-- Información de Contacto -->
+                <div class="col-lg-6 col-12">
+                    <label asp-for="Correo" class="form-label text-verde-principal">
+                        <i class="fas fa-envelope me-1"></i>Correo Electrónico
                     </label>
-                    <div class="password-input-group">
-                        <input asp-for="Password" class="form-control" type="password"
-                               placeholder="Ingresa una contraseña segura" id="passwordInput" />
-                        <button type="button" class="password-toggle" onclick="togglePassword()">
+                    <input asp-for="Correo" class="form-control" type="email" placeholder="ejemplo@correo.com" />
+                    <span asp-validation-for="Correo" class="text-danger small"></span>
+                </div>
+
+                <div class="col-lg-6 col-12">
+                    <label asp-for="Telefono" class="form-label text-verde-principal">
+                        <i class="fas fa-phone me-1"></i>Teléfono
+                    </label>
+                    <input asp-for="Telefono" class="form-control" type="tel" placeholder="1234567890" maxlength="10" id="telefonoInput" />
+                    <span asp-validation-for="Telefono" class="text-danger small"></span>
+                    <small class="form-text-verde">Debe tener exactamente 10 dígitos</small>
+                </div>
+
+                <!-- Información de Acceso -->
+                <div class="col-lg-6 col-12">
+                    <label asp-for="Password" class="form-label text-verde-principal">
+                        <i class="fas fa-lock me-1"></i>Contraseña
+                    </label>
+                    <div class="input-group">
+                        <input asp-for="Password" class="form-control" type="password" placeholder="Contraseña segura" id="passwordInput" />
+                        <button type="button" class="btn btn-outline-secondary" onclick="togglePassword()">
                             <i class="fas fa-eye" id="toggleIcon"></i>
                         </button>
                     </div>
-                    <span asp-validation-for="Password" class="text-danger"></span>
-                    <small class="form-text-verde">Mínimo 6 caracteres, incluye mayúsculas y números</small>
+                    <span asp-validation-for="Password" class="text-danger small"></span>
                 </div>
 
-                <div class="form-group-verde">
-                    <label asp-for="Rol" class="control-label">
-                        <i class="fas fa-user-tag"></i>
-                        Rol del Usuario
+                <div class="col-lg-6 col-12">
+                    <label asp-for="Rol" class="form-label text-verde-principal">
+                        <i class="fas fa-user-tag me-1"></i>Rol del Usuario
                     </label>
-                    <select asp-for="Rol" class="form-select-verde">
+                    <select asp-for="Rol" class="form-select">
                         <option value="">-- Selecciona un rol --</option>
-                        <option value="Admin">👑 Administrador</option>
-                        <option value="Recepcionista">🛎️ Recepcionista</option>
-                        <option value="Empleado">👔 Empleado</option>
+                        <option value="Admin">Administrador</option>
+                        <option value="Recepcionista">Recepcionista</option>
+                        <option value="Supervisor de Inventario">Supervisor de Inventario</option>
                     </select>
-                    <span asp-validation-for="Rol" class="text-danger"></span>
+                    <span asp-validation-for="Rol" class="text-danger small"></span>
                     <small class="form-text-verde">Define los permisos del usuario en el sistema</small>
                 </div>
+
+                <!-- Campo oculto para fecha de creación -->
+                <input asp-for="CreadoEn" type="hidden" value="@DateTime.Now" />
+
             </div>
 
-            <!-- Campo oculto para fecha de creación -->
-            <input asp-for="CreadoEn" type="hidden" value="@DateTime.Now" />
-
             <!-- Botones de acción -->
-            <div class="form-actions">
-                <a asp-action="Index" class="btn-back">
-                    <i class="fas fa-arrow-left"></i>
-                    Volver al Listado
+            <div class="d-flex justify-content-between mt-5">
+                <a asp-action="Index" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left me-1"></i>Volver
                 </a>
-                <button type="submit" class="btn-submit">
-                    <i class="fas fa-save"></i>
-                    Crear Usuario
+                <button type="submit" class="btn btn-auth">
+                    <i class="fas fa-save me-1"></i>Crear Usuario
                 </button>
             </div>
         </form>
@@ -144,6 +110,24 @@
             toggleIcon.classList.add('fa-eye');
         }
     }
+
+    // Validación de teléfono (solo números)
+    document.getElementById('telefonoInput').addEventListener('input', function(e) {
+        this.value = this.value.replace(/[^0-9]/g, '');
+    });
+
+    // Controlar el estado del correo basado en el checkbox
+    document.getElementById('noAgregarCorreo').addEventListener('change', function() {
+        const correoInput = document.getElementById('correoInput');
+        if (this.checked) {
+            correoInput.disabled = true;
+            correoInput.value = '';
+            correoInput.removeAttribute('required');
+        } else {
+            correoInput.disabled = false;
+            correoInput.setAttribute('required', 'required');
+        }
+    });
 </script>
 
 @section Scripts {

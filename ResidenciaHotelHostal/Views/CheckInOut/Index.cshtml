@@ -1,0 +1,491 @@
+﻿@model IEnumerable<ResidenciaHotelHostal.Models.Reservacion>
+
+@{
+    ViewData["Title"] = "Check-In / Check-Out";
+}
+
+<div class="content-wrapper fade-in">
+    @Html.AntiForgeryToken()
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="auth-title">
+            <i class="fas fa-door-open me-2"></i>Check-In / Check-Out
+        </h1>
+        <a asp-controller="Reservaciones" asp-action="Calendario" class="btn btn-secondary">
+            <i class="fas fa-calendar me-2"></i>Ver Calendario
+        </a>
+    </div>
+
+    <!-- Pestañas -->
+    <ul class="nav nav-tabs mb-4" id="checkTab" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="pendientes-tab" data-bs-toggle="tab"
+                    data-bs-target="#pendientes" type="button" role="tab">
+                <i class="fas fa-clock me-2"></i>Pendientes de Check-In
+                <span class="badge bg-warning text-dark ms-2" id="badgePendientes">0</span>
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="activos-tab" data-bs-toggle="tab"
+                    data-bs-target="#activos" type="button" role="tab">
+                <i class="fas fa-bed me-2"></i>Activos (Check-In)
+                <span class="badge bg-primary ms-2" id="badgeActivos">0</span>
+            </button>
+        </li>
+    </ul>
+
+    <!-- Contenido de las pestañas -->
+    <div class="tab-content" id="checkTabContent">
+        <!-- Tab: Pendientes de Check-In -->
+        <div class="tab-pane fade show active" id="pendientes" role="tabpanel">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead class="table-light">
+                                <tr>
+                                    <th><i class="fas fa-calendar me-1"></i>Fecha Entrada</th>
+                                    <th><i class="fas fa-user me-1"></i>Huésped</th>
+                                    <th><i class="fas fa-phone me-1"></i>Teléfono</th>
+                                    <th><i class="fas fa-bed me-1"></i>Habitación</th>
+                                    <th><i class="fas fa-users me-1"></i>Personas</th>
+                                    <th><i class="fas fa-moon me-1"></i>Noches</th>
+                                    <th class="text-center">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tablaPendientes">
+                                @foreach (var item in Model.Where(r => r.Estado == "Confirmada"))
+                                {
+                                    <tr>
+                                        <td>
+                                            <strong>@item.FechaEntrada.ToString("dd/MM/yyyy")</strong>
+                                            @if (item.FechaEntrada.Date == DateTime.Now.Date)
+                                            {
+                                                <span class="badge bg-success ms-2">HOY</span>
+                                            }
+                                            else if (item.FechaEntrada.Date < DateTime.Now.Date)
+                                            {
+                                                <span class="badge bg-danger ms-2">RETRASADO</span>
+                                            }
+                                        </td>
+                                        <td>@item.Huesped.Nombre @item.Huesped.Apellido</td>
+                                        <td>@item.Huesped.Telefono</td>
+                                        <td>
+                                            <span class="badge bg-info">
+                                                Hab. @item.Habitacion.Numero - @item.Habitacion.Tipo
+                                            </span>
+                                        </td>
+                                        <td>@item.CantidadPersonas</td>
+                                        <td>@((item.FechaSalida - item.FechaEntrada).Days)</td>
+                                        <td class="text-center">
+                                            <button class="btn btn-success btn-sm"
+                                                    onclick="abrirModalCheckIn(@item.Id)">
+                                                <i class="fas fa-sign-in-alt me-1"></i>Check-In
+                                            </button>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                    @if (!Model.Any(r => r.Estado == "Confirmada"))
+                    {
+                        <div class="alert alert-info mb-0">
+                            <i class="fas fa-info-circle me-2"></i>
+                            No hay reservaciones pendientes de check-in
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab: Activos (Check-In realizado) -->
+        <div class="tab-pane fade" id="activos" role="tabpanel">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead class="table-light">
+                                <tr>
+                                    <th><i class="fas fa-sign-in-alt me-1"></i>Check-In</th>
+                                    <th><i class="fas fa-user me-1"></i>Huésped</th>
+                                    <th><i class="fas fa-phone me-1"></i>Teléfono</th>
+                                    <th><i class="fas fa-bed me-1"></i>Habitación</th>
+                                    <th><i class="fas fa-calendar-check me-1"></i>Salida Programada</th>
+                                    <th><i class="fas fa-hourglass-half me-1"></i>Días</th>
+                                    <th class="text-center">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tablaActivos">
+                                @foreach (var item in Model.Where(r => r.Estado == "CheckIn"))
+                                {
+                                    <tr>
+                                        <td>
+                                            @if (item.CheckInOut?.FechaCheckIn != null)
+                                            {
+                                                @item.CheckInOut.FechaCheckIn.Value.ToString("dd/MM/yyyy HH:mm")
+                                            }
+                                        </td>
+                                        <td>@item.Huesped.Nombre @item.Huesped.Apellido</td>
+                                        <td>@item.Huesped.Telefono</td>
+                                        <td>
+                                            <span class="badge bg-primary">
+                                                Hab. @item.Habitacion.Numero - @item.Habitacion.Tipo
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <strong>@item.FechaSalida.ToString("dd/MM/yyyy")</strong>
+                                            @if (item.FechaSalida.Date == DateTime.Now.Date)
+                                            {
+                                                <span class="badge bg-warning text-dark ms-2">HOY</span>
+                                            }
+                                            else if (item.FechaSalida.Date < DateTime.Now.Date)
+                                            {
+                                                <span class="badge bg-danger ms-2">ATRASADO</span>
+                                            }
+                                        </td>
+                                        <td>
+                                            @if (item.CheckInOut?.FechaCheckIn != null)
+                                            {
+                                                var dias = (DateTime.Now.Date - item.CheckInOut.FechaCheckIn.Value.Date).Days + 1;
+                                                @dias
+                                                <span class="text-muted">día@(dias > 1 ? "s" : "")</span>
+                                            }
+                                        </td>
+                                        <td class="text-center">
+                                            <button class="btn btn-warning btn-sm"
+                                                    onclick="abrirModalCheckOut(@item.Id)">
+                                                <i class="fas fa-sign-out-alt me-1"></i>Check-Out
+                                            </button>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                    @if (!Model.Any(r => r.Estado == "CheckIn"))
+                    {
+                        <div class="alert alert-info mb-0">
+                            <i class="fas fa-info-circle me-2"></i>
+                            No hay huéspedes con check-in activo
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Check-In -->
+<div class="modal fade" id="modalCheckIn" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-success text-white">
+                <h5 class="modal-title">
+                    <i class="fas fa-sign-in-alt me-2"></i>Realizar Check-In
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="contenidoCheckIn">
+                <!-- Se llenará con JavaScript -->
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    <i class="fas fa-times me-1"></i>Cancelar
+                </button>
+                <button type="button" class="btn btn-success" onclick="confirmarCheckIn()">
+                    <i class="fas fa-check me-1"></i>Confirmar Check-In
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Check-Out -->
+<div class="modal fade" id="modalCheckOut" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-warning text-dark">
+                <h5 class="modal-title">
+                    <i class="fas fa-sign-out-alt me-2"></i>Realizar Check-Out
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="contenidoCheckOut">
+                <!-- Se llenará con JavaScript -->
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    <i class="fas fa-times me-1"></i>Cancelar
+                </button>
+                <button type="button" class="btn btn-warning" onclick="confirmarCheckOut()">
+                    <i class="fas fa-check me-1"></i>Confirmar Check-Out
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        let reservacionSeleccionada = null;
+
+        // Actualizar badges al cargar la página
+        document.addEventListener('DOMContentLoaded', function() {
+            const pendientes = document.querySelectorAll('#tablaPendientes tr').length;
+            const activos = document.querySelectorAll('#tablaActivos tr').length;
+
+            document.getElementById('badgePendientes').textContent = pendientes;
+            document.getElementById('badgeActivos').textContent = activos;
+        });
+
+        // ============================================
+        // FUNCIONES CHECK-IN
+        // ============================================
+
+        function abrirModalCheckIn(reservacionId) {
+            reservacionSeleccionada = reservacionId;
+
+            fetch(`/CheckInOut/ObtenerDetallesCheckIn?reservacionId=${reservacionId}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        const d = data.datos;
+                        document.getElementById('contenidoCheckIn').innerHTML = `
+                            <div class="mb-3">
+                                <h6 class="text-success">
+                                    <i class="fas fa-user me-2"></i>Información del Huésped
+                                </h6>
+                                <hr>
+                                <p class="mb-2"><strong>Nombre:</strong> ${d.huesped}</p>
+                                <p class="mb-2"><strong>Teléfono:</strong> ${d.telefono}</p>
+                                <p class="mb-0"><strong>Habitación:</strong> ${d.habitacion}</p>
+                            </div>
+
+                            <div class="mb-3">
+                                <h6 class="text-success">
+                                    <i class="fas fa-calendar me-2"></i>Detalles de la Estadía
+                                </h6>
+                                <hr>
+                                <p class="mb-2"><strong>Fecha de entrada:</strong> ${d.fechaEntrada}</p>
+                                <p class="mb-2"><strong>Fecha de salida:</strong> ${d.fechaSalida}</p>
+                                <p class="mb-2"><strong>Personas:</strong> ${d.cantidadPersonas}</p>
+                                <p class="mb-0"><strong>Noches:</strong> ${d.noches}</p>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">
+                                    <i class="fas fa-comment me-2"></i>Observaciones (opcional)
+                                </label>
+                                <textarea id="observacionesCheckIn" class="form-control" rows="3"
+                                          placeholder="Ej: El huésped llegó con equipaje adicional..."></textarea>
+                                <small class="text-muted">Agregue cualquier nota relevante sobre el check-in</small>
+                            </div>
+
+                            <div class="alert alert-info mb-0">
+                                <i class="fas fa-info-circle me-2"></i>
+                                Al confirmar, la habitación se marcará como <strong>Ocupada</strong>
+                            </div>
+                        `;
+
+                        const modal = new bootstrap.Modal(document.getElementById('modalCheckIn'));
+                        modal.show();
+                    } else {
+                        mostrarMensaje(data.mensaje, 'danger');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    mostrarMensaje('Error al cargar los detalles del check-in', 'danger');
+                });
+        }
+
+        function confirmarCheckIn() {
+            const observaciones = document.getElementById('observacionesCheckIn').value;
+            const token = document.querySelector('input[name="__RequestVerificationToken"]').value;
+
+            fetch('/CheckInOut/RealizarCheckIn', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'RequestVerificationToken': token
+                },
+                body: JSON.stringify({
+                    reservacionId: reservacionSeleccionada,
+                    observaciones: observaciones
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    const modalElement = document.getElementById('modalCheckIn');
+                    const modalInstance = bootstrap.Modal.getInstance(modalElement);
+                    if (modalInstance) {
+                        modalInstance.hide();
+                    }
+                    mostrarMensaje(data.mensaje, 'success');
+                    setTimeout(() => location.reload(), 1500);
+                } else {
+                    mostrarMensaje(data.mensaje, 'danger');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                mostrarMensaje('Error al realizar el check-in', 'danger');
+            });
+        }
+
+        // ============================================
+        // FUNCIONES CHECK-OUT
+        // ============================================
+
+        function abrirModalCheckOut(reservacionId) {
+            console.log('Abriendo modal check-out para reservación:', reservacionId);
+            reservacionSeleccionada = reservacionId;
+
+            fetch(`/CheckInOut/ObtenerDetallesCheckOut?reservacionId=${reservacionId}`)
+                .then(response => {
+                    console.log('Respuesta recibida:', response);
+                    return response.json();
+                })
+                .then(data => {
+                    console.log('Datos recibidos:', data);
+                    if (data.success) {
+                        const d = data.datos;
+                        const contenidoHTML = `
+                            <div class="mb-3">
+                                <h6 class="text-warning">
+                                    <i class="fas fa-user me-2"></i>Información del Huésped
+                                </h6>
+                                <hr>
+                                <p class="mb-2"><strong>Nombre:</strong> ${d.huesped}</p>
+                                <p class="mb-2"><strong>Teléfono:</strong> ${d.telefono}</p>
+                                <p class="mb-0"><strong>Habitación:</strong> ${d.habitacion}</p>
+                            </div>
+
+                            <div class="mb-3">
+                                <h6 class="text-warning">
+                                    <i class="fas fa-calendar me-2"></i>Información de la Estadía
+                                </h6>
+                                <hr>
+                                <p class="mb-2"><strong>Check-in realizado:</strong> ${d.fechaCheckIn}</p>
+                                <p class="mb-2"><strong>Salida programada:</strong> ${d.fechaSalidaProgramada}</p>
+                                <p class="mb-2"><strong>Días de estadía:</strong> ${d.diasEstadia}</p>
+                                <p class="mb-0"><strong>Personas:</strong> ${d.cantidadPersonas}</p>
+                            </div>
+
+                            ${d.observacionesCheckIn ? `
+                                <div class="mb-3">
+                                    <h6 class="text-warning">
+                                        <i class="fas fa-sticky-note me-2"></i>Observaciones del Check-In
+                                    </h6>
+                                    <hr>
+                                    <p class="mb-0 fst-italic">"${d.observacionesCheckIn}"</p>
+                                </div>
+                            ` : ''}
+
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">
+                                    <i class="fas fa-comment me-2"></i>Observaciones de Salida (opcional)
+                                </label>
+                                <textarea id="observacionesCheckOut" class="form-control" rows="3"
+                                          placeholder="Ej: Habitación en buen estado, no hay daños..."></textarea>
+                                <small class="text-muted">Agregue notas sobre el estado de la habitación o incidencias</small>
+                            </div>
+
+                            <div class="alert alert-warning mb-0">
+                                <i class="fas fa-exclamation-triangle me-2"></i>
+                                Al confirmar, la habitación quedará <strong>Disponible</strong> para nuevas reservaciones
+                            </div>
+                        `;
+
+                        document.getElementById('contenidoCheckOut').innerHTML = contenidoHTML;
+                        console.log('Contenido HTML insertado');
+
+                        const modal = new bootstrap.Modal(document.getElementById('modalCheckOut'));
+                        modal.show();
+                        console.log('Modal mostrado');
+                    } else {
+                        console.error('Error en respuesta:', data.mensaje);
+                        mostrarMensaje(data.mensaje, 'danger');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error completo:', error);
+                    mostrarMensaje('Error al cargar los detalles del check-out', 'danger');
+                });
+        }
+
+        function confirmarCheckOut() {
+            console.log('Confirmando check-out...');
+            const observacionesElement = document.getElementById('observacionesCheckOut');
+
+            if (!observacionesElement) {
+                console.error('No se encontró el elemento observacionesCheckOut');
+                mostrarMensaje('Error: No se encontró el campo de observaciones', 'danger');
+                return;
+            }
+
+            const observaciones = observacionesElement.value;
+            const token = document.querySelector('input[name="__RequestVerificationToken"]').value;
+
+            console.log('Enviando check-out para reservación:', reservacionSeleccionada);
+            console.log('Observaciones:', observaciones);
+
+            fetch('/CheckInOut/RealizarCheckOut', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'RequestVerificationToken': token
+                },
+                body: JSON.stringify({
+                    reservacionId: reservacionSeleccionada,
+                    observaciones: observaciones
+                })
+            })
+            .then(response => {
+                console.log('Respuesta del servidor:', response);
+                return response.json();
+            })
+            .then(data => {
+                console.log('Datos de respuesta:', data);
+                if (data.success) {
+                    const modalElement = document.getElementById('modalCheckOut');
+                    const modalInstance = bootstrap.Modal.getInstance(modalElement);
+                    if (modalInstance) {
+                        modalInstance.hide();
+                    }
+                    mostrarMensaje(data.mensaje, 'success');
+                    setTimeout(() => location.reload(), 1500);
+                } else {
+                    console.error('Error en check-out:', data.mensaje);
+                    mostrarMensaje(data.mensaje, 'danger');
+                }
+            })
+            .catch(error => {
+                console.error('Error al realizar el check-out:', error);
+                mostrarMensaje('Error al realizar el check-out: ' + error.message, 'danger');
+            });
+        }
+
+        // ============================================
+        // FUNCIÓN AUXILIAR
+        // ============================================
+
+        function mostrarMensaje(mensaje, tipo) {
+            const iconClass = tipo === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle';
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${tipo} alert-dismissible fade show position-fixed top-0 start-50 translate-middle-x mt-3`;
+            alertDiv.style.zIndex = '9999';
+            alertDiv.innerHTML = `
+                <i class="fas ${iconClass} me-2"></i>${mensaje}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+            document.body.appendChild(alertDiv);
+
+            setTimeout(() => {
+                alertDiv.remove();
+            }, 3000);
+        }
+    </script>
+}

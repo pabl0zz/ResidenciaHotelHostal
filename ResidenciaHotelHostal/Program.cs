@@ -1,6 +1,7 @@
 
-using ResidenciaHotelHostal.Models;
 using Microsoft.EntityFrameworkCore;
+using ResidenciaHotelHostal.Models;
+using ResidenciaHotelHostal.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -12,7 +13,7 @@ builder.Services.AddDbContext<HotelDbContext>(options =>
 
 
 builder.Services.AddSession();
-
+builder.Services.AddScoped<ReservacionService>();
 
 
 // Add services to the container.

@@ -13,4 +13,10 @@
         public string? Observaciones { get; set; }
     }
 
+    public class CheckOutRequest
+    {
+        public int ReservacionId { get; set; }
+        public string? Observaciones { get; set; }
+    }
+
 }

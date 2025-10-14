@@ -1,0 +1,130 @@
+﻿@model IEnumerable<ResidenciaHotelHostal.Models.Reservacion>
+
+@{
+    ViewData["Title"] = "Reservaciones";
+}
+
+<div class="content-wrapper fade-in">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="auth-title">@ViewData["Title"]</h1>
+        <div>
+            <a asp-action="Calendario" class="btn btn-auth me-2">
+                <i class="fas fa-calendar-alt me-2"></i>Ver Calendario
+            </a>
+
+
+            <a asp-action="Create" class="btn btn-auth">
+                <i class="fas fa-plus me-2"></i>Nueva Reservación
+            </a>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover align-middle shadow-sm bg-white rounded">
+            <thead class="bg-verde-claro text-white">
+                <tr>
+                    <th>ID</th>
+                    <th>Huésped</th>
+                    <th>Habitación</th>
+                    <th>Entrada</th>
+                    <th>Salida</th>
+                    <th>Personas</th>
+                    <th>Estado</th>
+                    <th class="text-center">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td class="fw-bold text-verde-principal">@item.Id</td>
+                        <td>@item.Huesped.Nombre @item.Huesped.Apellido</td>
+                        <td>Habitación @item.Habitacion.Numero</td>
+                        <td>@item.FechaEntrada.ToString("dd/MM/yyyy")</td>
+                        <td>@item.FechaSalida.ToString("dd/MM/yyyy")</td>
+                        <td>@item.CantidadPersonas personas</td>
+                        <td>
+                            @if (item.Estado == "Confirmada")
+                            {
+                                <span class="badge bg-success">
+                                    <i class="fas fa-check-circle me-1"></i>Confirmada
+                                </span>
+                            }
+                            else if (item.Estado == "Pendiente")
+                            {
+                                <span class="badge bg-warning text-dark">
+                                    <i class="fas fa-clock me-1"></i>Pendiente
+                                </span>
+                            }
+                            else if (item.Estado == "CheckIn")
+                            {
+                                <span class="badge bg-primary">
+                                    <i class="fas fa-sign-in-alt me-1"></i>Check-In
+                                </span>
+                            }
+                            else if (item.Estado == "Completada")
+                            {
+                                <span class="badge bg-secondary">
+                                    <i class="fas fa-check-double me-1"></i>Completada
+                                </span>
+                            }
+                            else if (item.Estado == "Cancelada")
+                            {
+                                <span class="badge bg-danger">
+                                    <i class="fas fa-times-circle me-1"></i>Cancelada
+                                </span>
+                            }
+                        </td>
+                        <td class="text-center">
+                            <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-casa-verde me-1">
+                                <i class="fas fa-edit me-1"></i>Editar
+                            </a>
+                            <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-info text-white me-1">
+                                <i class="fas fa-info-circle me-1"></i>Detalles
+                            </a>
+                            <button type="button"
+                                    class="btn btn-sm btn-danger"
+                                    onclick="abrirModalEliminarReservacion(@item.Id)">
+                                <i class="fas fa-trash-alt me-1"></i>Eliminar
+                            </button>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+    <!-- Modal de eliminación -->
+    <div class="modal fade" id="modalEliminarReservacion" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content" id="modalEliminarReservacionContent">
+                <div class="text-center p-4">
+                    <div class="spinner-border text-danger" role="status">
+                        <span class="visually-hidden">Cargando...</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function abrirModalEliminarReservacion(id) {
+            fetch(`/Reservaciones/Delete/${id}`, {
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            })
+            .then(response => response.text())
+            .then(html => {
+                document.getElementById('modalEliminarReservacionContent').innerHTML = html;
+                new bootstrap.Modal(document.getElementById('modalEliminarReservacion')).show();
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Error al cargar el modal');
+            });
+        }
+    </script>
+}

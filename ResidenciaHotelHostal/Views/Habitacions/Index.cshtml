@@ -1,0 +1,110 @@
+﻿@model IEnumerable<ResidenciaHotelHostal.Models.Habitacion>
+
+@{
+    ViewData["Title"] = "Habitaciones";
+}
+
+<div class="content-wrapper fade-in">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="auth-title">@ViewData["Title"]</h1>
+        <a asp-action="Create" class="btn btn-auth">
+            <i class="fas fa-plus me-2"></i>Nueva Habitación
+        </a>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover align-middle shadow-sm bg-white rounded">
+            <thead class="bg-verde-claro text-white">
+                <tr>
+                    <th>@Html.DisplayNameFor(model => model.Numero)</th>
+                    <th>@Html.DisplayNameFor(model => model.Tipo)</th>
+                    <th>@Html.DisplayNameFor(model => model.Precio)</th>
+                    <th>@Html.DisplayNameFor(model => model.Capacidad)</th>
+                    <th>@Html.DisplayNameFor(model => model.Estado)</th>
+                    <th>@Html.DisplayNameFor(model => model.Descripcion)</th>
+                    <th class="text-center">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td class="fw-bold text-verde-principal">@Html.DisplayFor(modelItem => item.Numero)</td>
+                        <td>@Html.DisplayFor(modelItem => item.Tipo)</td>
+                        <td>$ @Html.DisplayFor(modelItem => item.Precio)</td>
+                        <td>@Html.DisplayFor(modelItem => item.Capacidad) personas</td>
+                        <td>
+                            @if (item.Estado == "Disponible")
+                            {
+                                <span class="badge bg-success">
+                                    <i class="fas fa-check-circle me-1"></i>Disponible
+                                </span>
+                            }
+                            else if (item.Estado == "No Disponible")
+                            {
+                                <span class="badge bg-danger">
+                                    <i class="fas fa-times-circle me-1"></i>No Disponible
+                                </span>
+                            }
+                            else if (item.Estado == "En Reparacion")
+                            {
+                                <span class="badge bg-warning text-dark">
+                                    <i class="fas fa-tools me-1"></i>En Reparación
+                                </span>
+                            }
+                        </td>
+                        <td>@Html.DisplayFor(modelItem => item.Descripcion)</td>
+                        <td class="text-center">
+                            <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-casa-verde me-1">
+                                <i class="fas fa-edit me-1"></i>Editar
+                            </a>
+                            <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-info text-white me-1">
+                                <i class="fas fa-info-circle me-1"></i>Detalles
+                            </a>
+                            <button type="button"
+                                    class="btn btn-sm btn-danger"
+                                    onclick="abrirModalEliminar(@item.Id)">
+                                <i class="fas fa-trash-alt me-1"></i>Eliminar
+                            </button>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+
+@section Scripts {
+    <!-- Modal de eliminación -->
+    <div class="modal fade" id="modalEliminar" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content" id="modalEliminarContent">
+                <div class="text-center p-4">
+                    <div class="spinner-border text-danger" role="status">
+                        <span class="visually-hidden">Cargando...</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function abrirModalEliminar(id) {
+            fetch(`/Habitacions/Delete/${id}`, {
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            })
+            .then(response => response.text())
+            .then(html => {
+                document.getElementById('modalEliminarContent').innerHTML = html;
+                new bootstrap.Modal(document.getElementById('modalEliminar')).show();
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Error al cargar el modal');
+            });
+        }
+    </script>
+}

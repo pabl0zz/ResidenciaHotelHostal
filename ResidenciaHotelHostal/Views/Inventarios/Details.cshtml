@@ -1,0 +1,36 @@
+﻿@model ResidenciaHotelHostal.Models.Inventario
+
+@{
+    ViewData["Title"] = "Detalles Inventario";
+}
+
+<div class="container-fluid my-5">
+    <div class="content-wrapper fade-in mx-auto shadow p-4 rounded" style="max-width: 700px;">
+        <h2 class="auth-title text-center mb-4">
+            <i class="fas fa-info-circle me-2"></i>@ViewData["Title"]
+        </h2>
+
+        <dl class="row">
+            <dt class="col-sm-4 text-verde-principal"><i class="fas fa-tag me-2"></i>Nombre</dt>
+            <dd class="col-sm-8">@Html.DisplayFor(model => model.Nombre)</dd>
+
+            <dt class="col-sm-4 text-verde-principal"><i class="fas fa-align-left me-2"></i>Descripción</dt>
+            <dd class="col-sm-8">@Html.DisplayFor(model => model.Descripcion)</dd>
+
+            <dt class="col-sm-4 text-verde-principal"><i class="fas fa-boxes me-2"></i>Cantidad</dt>
+            <dd class="col-sm-8">@Html.DisplayFor(model => model.Cantidad)</dd>
+
+            <dt class="col-sm-4 text-verde-principal"><i class="fas fa-list me-2"></i>Tipo</dt>
+            <dd class="col-sm-8">@Html.DisplayFor(model => model.Tipo)</dd>
+        </dl>
+
+        <div class="d-flex justify-content-between mt-4">
+            <a asp-action="Index" class="btn btn-secondary">
+                <i class="fas fa-arrow-left me-1"></i>Volver
+            </a>
+            <a asp-action="Edit" asp-route-id="@Model?.Id" class="btn btn-casa-verde">
+                <i class="fas fa-edit me-1"></i>Editar
+            </a>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,800 @@
+﻿@model ResidenciaHotelHostal.Models.Reservacion
+
+@{
+    ViewData["Title"] = "Nueva Reservación";
+}
+
+<!-- CSS para el calendario -->
+<style>
+    .calendario-disponibilidad {
+        display: none;
+        margin-top: 15px;
+    }
+
+    .calendario-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 15px;
+        padding: 10px;
+        background-color: #f8f9fa;
+        border-radius: 5px;
+    }
+
+    .calendario-grid {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        gap: 5px;
+    }
+
+    .dia-semana {
+        text-align: center;
+        font-weight: bold;
+        padding: 10px;
+        background-color: #e9ecef;
+        border-radius: 5px;
+        font-size: 0.9rem;
+    }
+
+    .dia {
+        text-align: center;
+        padding: 10px;
+        border: 1px solid #dee2e6;
+        border-radius: 5px;
+        cursor: pointer;
+        transition: all 0.2s;
+        min-height: 45px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+        .dia:hover:not(.ocupado):not(.vacio):not(.pasado) {
+            background-color: #e3f2fd;
+            border-color: #2196f3;
+            transform: scale(1.05);
+        }
+
+        .dia.vacio {
+            border: none;
+            cursor: default;
+        }
+
+        .dia.ocupado {
+            background-color: #ffcdd2;
+            color: #c62828;
+            cursor: not-allowed;
+            position: relative;
+        }
+
+            .dia.ocupado::after {
+                content: '✕';
+                position: absolute;
+                top: 2px;
+                right: 5px;
+                font-size: 0.8rem;
+            }
+
+        .dia.pasado {
+            background-color: #f5f5f5;
+            color: #9e9e9e;
+            cursor: not-allowed;
+        }
+
+        .dia.seleccionado-mismo-dia {
+            background: linear-gradient(135deg, #4caf50 50%, #ff9800 50%);
+            color: white;
+            font-weight: bold;
+            border-color: #388e3c;
+        }
+
+        .dia.seleccionado-entrada {
+            background-color: #4caf50;
+            color: white;
+            font-weight: bold;
+            border-color: #388e3c;
+        }
+
+        .dia.seleccionado-salida {
+            background-color: #ff9800;
+            color: white;
+            font-weight: bold;
+            border-color: #f57c00;
+        }
+
+        .dia.en-rango {
+            background-color: #c8e6c9;
+            border-color: #81c784;
+        }
+
+    .leyenda-calendario {
+        display: flex;
+        gap: 15px;
+        margin-top: 15px;
+        flex-wrap: wrap;
+        font-size: 0.85rem;
+    }
+
+    .leyenda-item {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+    .leyenda-cuadro {
+        width: 20px;
+        height: 20px;
+        border-radius: 3px;
+        border: 1px solid #ccc;
+    }
+</style>
+
+<div class="content-wrapper fade-in">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="auth-title">@ViewData["Title"]</h1>
+        <a asp-action="Calendario" class="btn btn-secondary">
+            <i class="fas fa-arrow-left me-2"></i>Volver
+        </a>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-header bg-verde-claro text-white">
+            <h5 class="mb-0">
+                <i class="fas fa-calendar-plus me-2"></i>Información de la Reservación
+            </h5>
+        </div>
+        <div class="card-body">
+            <form asp-action="CrearConValidacion" method="post">
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+                <!-- Huésped con Modal -->
+                <div class="row mb-3">
+                    <div class="col-md-12">
+                        <label class="form-label fw-bold">
+                            <i class="fas fa-user me-1"></i>Huésped *
+                        </label>
+                        <div class="input-group">
+                            <input type="text" id="huespedDisplay" class="form-control"
+                                   placeholder="Click para seleccionar huésped..."
+                                   readonly required />
+                            <button type="button" class="btn btn-outline-primary"
+                                    data-bs-toggle="modal" data-bs-target="#modalSeleccionarHuesped">
+                                <i class="fas fa-search me-1"></i> Seleccionar
+                            </button>
+                        </div>
+                        <input asp-for="HuespedId" type="hidden" id="huespedIdInput" required />
+                        <span asp-validation-for="HuespedId" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <!-- Habitación y Personas -->
+                <div class="row mb-3">
+                    <div class="col-md-8">
+                        <label asp-for="HabitacionId" class="form-label fw-bold">
+                            <i class="fas fa-bed me-1"></i>Habitación *
+                        </label>
+                        <select asp-for="HabitacionId" class="form-select" asp-items="ViewBag.HabitacionId"
+                                id="habitacionSelect" onchange="cargarCalendarioDisponibilidad()">
+                            <option value="">-- Seleccione una habitación --</option>
+                        </select>
+                        <span asp-validation-for="HabitacionId" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label asp-for="CantidadPersonas" class="form-label fw-bold">
+                            <i class="fas fa-users me-1"></i>Personas
+                        </label>
+                        <input asp-for="CantidadPersonas" type="number" class="form-control" min="1" placeholder="Ej: 2" />
+                        <span asp-validation-for="CantidadPersonas" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <!-- Calendario de Disponibilidad -->
+                <div id="calendarioDisponibilidad" class="calendario-disponibilidad">
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle me-2"></i>
+                        <strong>Seleccione las fechas en el calendario:</strong>
+                        <br>• <strong>Para 1 noche:</strong> Haga doble clic en la fecha de entrada
+                        <br>• <strong>Para varias noches:</strong> Click en fecha de entrada, luego click en fecha de salida
+                        <br>• Los días en rojo están ocupados y no se pueden seleccionar
+                    </div>
+
+                    <div class="calendario-header">
+                        <button type="button" class="btn btn-sm btn-outline-secondary" onclick="cambiarMes(-1)">
+                            <i class="fas fa-chevron-left me-1"></i> Anterior
+                        </button>
+                        <h5 id="mesAnioActual" class="mb-0"></h5>
+                        <button type="button" class="btn btn-sm btn-outline-secondary" onclick="cambiarMes(1)">
+                            Siguiente <i class="fas fa-chevron-right ms-1"></i>
+                        </button>
+                    </div>
+
+                    <div class="calendario-grid" id="calendarioGrid"></div>
+
+                    <div class="leyenda-calendario">
+                        <div class="leyenda-item">
+                            <div class="leyenda-cuadro" style="background-color: #4caf50;"></div>
+                            <span><i class="fas fa-sign-in-alt me-1"></i>Entrada</span>
+                        </div>
+                        <div class="leyenda-item">
+                            <div class="leyenda-cuadro" style="background-color: #c8e6c9;"></div>
+                            <span><i class="fas fa-bed me-1"></i>Estadía</span>
+                        </div>
+                        <div class="leyenda-item">
+                            <div class="leyenda-cuadro" style="background-color: #ff9800;"></div>
+                            <span><i class="fas fa-sign-out-alt me-1"></i>Salida</span>
+                        </div>
+                        <div class="leyenda-item">
+                            <div class="leyenda-cuadro" style="background-color: #ffcdd2;"></div>
+                            <span><i class="fas fa-times-circle me-1"></i>Ocupado</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Fechas seleccionadas -->
+                <div class="row mb-3 mt-3">
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">
+                            <i class="fas fa-calendar-check me-1"></i>Fecha de Entrada *
+                        </label>
+                        <input type="text" class="form-control" id="fechaEntradaDisplay" readonly required />
+                        <input asp-for="FechaEntrada" type="hidden" id="fechaEntradaInput" />
+                        <span asp-validation-for="FechaEntrada" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">
+                            <i class="fas fa-calendar-times me-1"></i>Fecha de Salida *
+                        </label>
+                        <input type="text" class="form-control" id="fechaSalidaDisplay" readonly required />
+                        <input asp-for="FechaSalida" type="hidden" id="fechaSalidaInput" />
+                        <span asp-validation-for="FechaSalida" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <!-- RESUMEN DE RESERVACIÓN Y TOTAL -->
+                <div class="row mb-3" id="resumenReservacion" style="display: none;">
+                    <div class="col-12">
+                        <div class="card bg-light border-success">
+                            <div class="card-body">
+                                <h5 class="card-title text-verde-principal">
+                                    <i class="fas fa-file-invoice-dollar me-2"></i>Resumen de la Reservación
+                                </h5>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <p class="mb-2">
+                                            <strong><i class="fas fa-moon me-2"></i>Noches:</strong>
+                                            <span id="cantidadNoches" class="text-verde-principal fw-bold">0</span> noche(s)
+                                        </p>
+                                        <p class="mb-2">
+                                            <strong><i class="fas fa-tag me-2"></i>Precio por noche:</strong>
+                                            <span class="text-verde-principal fw-bold">$<span id="precioPorNoche">0.00</span></span>
+                                        </p>
+                                    </div>
+                                    <div class="col-md-6 text-end">
+                                        <h5 class="mb-1"><strong>Total a Pagar:</strong></h5>
+                                        <h2 class="text-success mb-0 fw-bold">
+                                            <i class="fas fa-dollar-sign"></i><span id="totalPagar">0.00</span>
+                                        </h2>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Estado -->
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label asp-for="Estado" class="form-label fw-bold">
+                            <i class="fas fa-info-circle me-1"></i>Estado *
+                        </label>
+                        <select asp-for="Estado" class="form-select">
+                            <option value="Pendiente">Pendiente</option>
+                            <option value="Confirmada" selected>Confirmada</option>
+                        </select>
+                        <span asp-validation-for="Estado" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-4">
+                    <a asp-action="Calendario" class="btn btn-secondary">
+                        <i class="fas fa-times me-1"></i>Cancelar
+                    </a>
+                    <button type="submit" class="btn btn-casa-verde">
+                        <i class="fas fa-save me-1"></i> Crear Reservación
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Seleccionar Huésped -->
+<div class="modal fade" id="modalSeleccionarHuesped" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-verde-claro text-white">
+                <h5 class="modal-title">
+                    <i class="fas fa-user-friends me-2"></i>Seleccionar Huésped
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <ul class="nav nav-tabs mb-3">
+                    <li class="nav-item">
+                        <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#buscar-pane">
+                            <i class="fas fa-search me-1"></i> Buscar Huésped
+                        </button>
+                    </li>
+                    <li class="nav-item">
+                        <button class="nav-link" data-bs-toggle="tab" data-bs-target="#nuevo-pane">
+                            <i class="fas fa-user-plus me-1"></i> Nuevo Huésped
+                        </button>
+                    </li>
+                </ul>
+
+                <div class="tab-content">
+                    <div class="tab-pane fade show active" id="buscar-pane">
+                        <div class="mb-3">
+                            <input type="text" class="form-control" id="buscarHuespedInput"
+                                   placeholder="Buscar por nombre, apellido, teléfono o correo...">
+                        </div>
+                        <div id="resultadosBusqueda" style="max-height: 400px; overflow-y: auto;">
+                            <div class="text-center text-muted py-4">
+                                <i class="fas fa-search" style="font-size: 3rem;"></i>
+                                <p>Busque un huésped para comenzar</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="tab-pane fade" id="nuevo-pane">
+                        <form id="formNuevoHuesped">
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">
+                                    <i class="fas fa-user me-1"></i>Nombre *
+                                </label>
+                                <input type="text" class="form-control" id="nuevoNombre" required />
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">
+                                    <i class="fas fa-user me-1"></i>Apellido *
+                                </label>
+                                <input type="text" class="form-control" id="nuevoApellido" required />
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">
+                                    <i class="fas fa-envelope me-1"></i>Correo
+                                </label>
+                                <input type="email" class="form-control" id="nuevoCorreo" />
+                            </div>
+
+                            <!-- TELÉFONO CON CÓDIGO DE PAÍS -->
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">
+                                    <i class="fas fa-phone me-1"></i>Teléfono *
+                                </label>
+                                <div class="input-group">
+                                    <select class="form-select" id="nuevoCodigoPais" style="max-width: 120px;">
+                                        <option value="+52" selected>🇲🇽 +52</option>
+                                        <option value="+1">🇺🇸 +1</option>
+                                        <option value="+34">🇪🇸 +34</option>
+                                        <option value="+54">🇦🇷 +54</option>
+                                        <option value="+57">🇨🇴 +57</option>
+                                    </select>
+                                    <input type="tel" class="form-control" id="nuevoNumeroTelefono"
+                                           placeholder="10 dígitos" maxlength="10" required />
+                                </div>
+                                <span id="nuevoErrorTelefono" class="text-danger" style="display: none;"></span>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">
+                                    <i class="fas fa-map-marker-alt me-1"></i>Dirección
+                                </label>
+                                <textarea class="form-control" id="nuevaDireccion" rows="2"></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-casa-verde w-100">
+                                <i class="fas fa-user-plus me-1"></i> Crear y Seleccionar Huésped
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+    <script>
+               // Variables globales
+        let mesActual = new Date().getMonth();
+        let anioActual = new Date().getFullYear();
+        let diasOcupados = [];
+        let fechaEntradaSeleccionada = null;
+        let fechaSalidaSeleccionada = null;
+        let habitacionSeleccionada = null;
+        let precioHabitacion = 0;
+
+        // ============================================
+        // FUNCIONES DE CÁLCULO Y RESUMEN
+        // ============================================
+        function calcularTotal() {
+            if (!fechaEntradaSeleccionada || !fechaSalidaSeleccionada || !precioHabitacion) {
+                document.getElementById('resumenReservacion').style.display = 'none';
+                return;
+            }
+            const noches = Math.ceil((fechaSalidaSeleccionada - fechaEntradaSeleccionada) / (1000 * 60 * 60 * 24));
+            const total = noches * precioHabitacion;
+            document.getElementById('cantidadNoches').textContent = noches;
+            document.getElementById('precioPorNoche').textContent = precioHabitacion.toFixed(2);
+            document.getElementById('totalPagar').textContent = total.toFixed(2);
+            document.getElementById('resumenReservacion').style.display = 'block';
+        }
+
+        // ============================================
+        // BÚSQUEDA DE HUÉSPEDES
+        // ============================================
+        let busquedaTimeout;
+        document.getElementById('buscarHuespedInput').addEventListener('input', function(e) {
+            clearTimeout(busquedaTimeout);
+            var termino = e.target.value;
+            if (termino.length < 1) {
+                document.getElementById('resultadosBusqueda').innerHTML = `
+                    <div class="text-center text-muted py-4">
+                        <i class="fas fa-search" style="font-size: 3rem;"></i>
+                        <p>Ingrese al menos 2 caracteres para buscar</p>
+                    </div>`;
+                return;
+            }
+            busquedaTimeout = setTimeout(() => buscarHuespedes(termino), 500);
+        });
+
+        function buscarHuespedes(termino) {
+            fetch(`/Reservaciones/BuscarHuespedes?termino=${encodeURIComponent(termino)}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.length === 0) {
+                        document.getElementById('resultadosBusqueda').innerHTML = `<div class="alert alert-warning"><i class="fas fa-exclamation-triangle me-2"></i>No se encontraron huéspedes</div>`;
+                        return;
+                    }
+                    var html = '<div class="list-group">';
+                    data.forEach(h => {
+                        html += `<a href="#" class="list-group-item list-group-item-action" onclick="seleccionarHuesped(${h.id}, '${h.nombreCompleto}'); return false;">
+                            <h6 class="mb-1"><i class="fas fa-user text-verde-principal me-2"></i>${h.nombre} ${h.apellido}</h6>
+                            <p class="mb-1"><i class="fas fa-phone me-2"></i>${h.telefono}</p>
+                            <small><i class="fas fa-envelope me-2"></i>${h.correo}</small></a>`;
+                    });
+                    html += '</div>';
+                    document.getElementById('resultadosBusqueda').innerHTML = html;
+                });
+        }
+
+        function seleccionarHuesped(id, nombreCompleto) {
+            document.getElementById('huespedIdInput').value = id;
+            document.getElementById('huespedDisplay').value = nombreCompleto;
+            bootstrap.Modal.getInstance(document.getElementById('modalSeleccionarHuesped')).hide();
+        }
+
+        // ============================================
+        // VALIDACIÓN DE TELÉFONO EN TIEMPO REAL
+        // ============================================
+        document.addEventListener('DOMContentLoaded', function() {
+            setTimeout(function() {
+                const nuevoNumeroInput = document.getElementById('nuevoNumeroTelefono');
+                const errorSpan = document.getElementById('nuevoErrorTelefono');
+
+                if (nuevoNumeroInput && errorSpan) {
+                    nuevoNumeroInput.addEventListener('input', function(e) {
+                        // Solo permitir números
+                        this.value = this.value.replace(/[^0-9]/g, '');
+
+                        // Limitar a 10 dígitos
+                        if (this.value.length > 10) {
+                            this.value = this.value.slice(0, 10);
+                        }
+
+                        // Validar longitud
+                        if (this.value.length > 0 && this.value.length !== 10) {
+                            errorSpan.textContent = 'El teléfono debe tener exactamente 10 dígitos';
+                            errorSpan.style.display = 'block';
+                            this.classList.add('is-invalid');
+                        } else {
+                            errorSpan.style.display = 'none';
+                            this.classList.remove('is-invalid');
+                        }
+                    });
+                }
+            }, 500);
+        });
+
+        // ============================================
+        // CREAR NUEVO HUÉSPED
+        // ============================================
+        document.getElementById('formNuevoHuesped').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            // Obtener elementos
+            const nombreInput = document.getElementById('nuevoNombre');
+            const apellidoInput = document.getElementById('nuevoApellido');
+            const correoInput = document.getElementById('nuevoCorreo');
+            const codigoPaisSelect = document.getElementById('nuevoCodigoPais');
+            const numeroTelefonoInput = document.getElementById('nuevoNumeroTelefono');
+            const direccionInput = document.getElementById('nuevaDireccion');
+            const errorTelefono = document.getElementById('nuevoErrorTelefono');
+
+            // Validar que los elementos existan
+            if (!nombreInput || !apellidoInput || !numeroTelefonoInput || !codigoPaisSelect) {
+                alert('Error: No se pudieron encontrar todos los campos del formulario');
+                return false;
+            }
+
+            // Obtener valores
+            const nombre = nombreInput.value.trim();
+            const apellido = apellidoInput.value.trim();
+            const correo = correoInput ? correoInput.value.trim() : '';
+            const codigoPais = codigoPaisSelect.value;
+            const numeroTelefono = numeroTelefonoInput.value.trim();
+            const direccion = direccionInput ? direccionInput.value.trim() : '';
+
+            // Validaciones
+            if (!nombre) {
+                alert('El nombre es obligatorio');
+                nombreInput.focus();
+                return false;
+            }
+
+            if (!apellido) {
+                alert('El apellido es obligatorio');
+                apellidoInput.focus();
+                return false;
+            }
+
+            if (!numeroTelefono || numeroTelefono.length !== 10) {
+                if (errorTelefono) {
+                    errorTelefono.textContent = 'El teléfono debe tener exactamente 10 dígitos';
+                    errorTelefono.style.display = 'block';
+                }
+                numeroTelefonoInput.classList.add('is-invalid');
+                numeroTelefonoInput.focus();
+                return false;
+            }
+
+            // Combinar código de país + número
+            const telefonoCompleto = `${codigoPais} ${numeroTelefono}`;
+
+            // Preparar datos
+            const formData = {
+                Nombre: nombre,
+                Apellido: apellido,
+                Correo: correo,
+                Telefono: telefonoCompleto,
+                Direccion: direccion
+            };
+
+            // Enviar petición
+            fetch('/Reservaciones/CrearHuespedRapido', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(formData)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // Seleccionar el huésped creado
+                    seleccionarHuesped(data.huesped.id, data.huesped.nombreCompleto);
+
+                    // Resetear el formulario
+                    document.getElementById('formNuevoHuesped').reset();
+                    codigoPaisSelect.value = '+52';
+                    numeroTelefonoInput.value = '';
+
+                    if (errorTelefono) {
+                        errorTelefono.style.display = 'none';
+                    }
+                    numeroTelefonoInput.classList.remove('is-invalid');
+
+                    mostrarMensaje('Huésped creado correctamente', 'success');
+                } else {
+                    alert('Error: ' + data.mensaje);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Error al crear el huésped. Por favor intente nuevamente.');
+            });
+        });
+
+        // ============================================
+        // CALENDARIO DE DISPONIBILIDAD
+        // ============================================
+        function cargarCalendarioDisponibilidad() {
+            const habitacionId = document.getElementById('habitacionSelect').value;
+            if (!habitacionId) {
+                document.getElementById('calendarioDisponibilidad').style.display = 'none';
+                document.getElementById('resumenReservacion').style.display = 'none';
+                return;
+            }
+            habitacionSeleccionada = habitacionId;
+            fechaEntradaSeleccionada = null;
+            fechaSalidaSeleccionada = null;
+            document.getElementById('fechaEntradaDisplay').value = '';
+            document.getElementById('fechaSalidaDisplay').value = '';
+            document.getElementById('fechaEntradaInput').value = '';
+            document.getElementById('fechaSalidaInput').value = '';
+
+            fetch(`/Reservaciones/ObtenerPrecioHabitacion?habitacionId=${habitacionId}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) precioHabitacion = data.precio;
+                });
+
+            document.getElementById('calendarioDisponibilidad').style.display = 'block';
+            mesActual = new Date().getMonth();
+            anioActual = new Date().getFullYear();
+            cargarDatosCalendario();
+        }
+
+        function cargarDatosCalendario() {
+            fetch(`/Reservaciones/ObtenerDisponibilidadHabitacion?habitacionId=${habitacionSeleccionada}&mes=${mesActual + 1}&anio=${anioActual}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        diasOcupados = data.diasOcupados;
+                        generarCalendario();
+                    }
+                });
+        }
+
+        function generarCalendario() {
+            const grid = document.getElementById('calendarioGrid');
+            const meses = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+            const dias = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
+
+            document.getElementById('mesAnioActual').textContent = `${meses[mesActual]} ${anioActual}`;
+            grid.innerHTML = '';
+
+            dias.forEach(dia => {
+                const el = document.createElement('div');
+                el.className = 'dia-semana';
+                el.textContent = dia;
+                grid.appendChild(el);
+            });
+
+            const primerDia = new Date(anioActual, mesActual, 1);
+            const ultimoDia = new Date(anioActual, mesActual + 1, 0);
+            const hoy = new Date();
+            hoy.setHours(0, 0, 0, 0);
+
+            for (let i = 0; i < primerDia.getDay(); i++) {
+                const vacio = document.createElement('div');
+                vacio.className = 'dia vacio';
+                grid.appendChild(vacio);
+            }
+
+            for (let dia = 1; dia <= ultimoDia.getDate(); dia++) {
+                const fecha = new Date(anioActual, mesActual, dia);
+                const fechaStr = fecha.toISOString().split('T')[0];
+                const el = document.createElement('div');
+                el.className = 'dia';
+                el.textContent = dia;
+                el.dataset.fecha = fechaStr;
+
+                if (fecha < hoy) {
+                    el.classList.add('pasado');
+                } else if (diasOcupados.includes(fechaStr)) {
+                    el.classList.add('ocupado');
+                } else {
+                    el.addEventListener('click', () => seleccionarFecha(fecha, fechaStr));
+                }
+
+                if (fechaEntradaSeleccionada && fechaSalidaSeleccionada) {
+                    const entrada = fechaEntradaSeleccionada.toISOString().split('T')[0];
+                    const salida = fechaSalidaSeleccionada.toISOString().split('T')[0];
+                    const siguiente = new Date(fechaEntradaSeleccionada);
+                    siguiente.setDate(siguiente.getDate() + 1);
+                    const esMismoDia = salida === siguiente.toISOString().split('T')[0];
+
+                    if (fechaStr === entrada) {
+                        el.classList.add(esMismoDia ? 'seleccionado-mismo-dia' : 'seleccionado-entrada');
+                    } else if (fechaStr === salida && !esMismoDia) {
+                        el.classList.add('seleccionado-salida');
+                    } else if (fecha > fechaEntradaSeleccionada && fecha < fechaSalidaSeleccionada) {
+                        el.classList.add('en-rango');
+                    }
+                }
+                grid.appendChild(el);
+            }
+        }
+
+        function seleccionarFecha(fecha, fechaStr) {
+            if (!fechaEntradaSeleccionada) {
+                fechaEntradaSeleccionada = fecha;
+                document.getElementById('fechaEntradaDisplay').value = formatearFecha(fecha);
+                document.getElementById('fechaEntradaInput').value = fechaStr;
+                generarCalendario();
+                calcularTotal();
+            } else if (!fechaSalidaSeleccionada) {
+                if (fechaStr === fechaEntradaSeleccionada.toISOString().split('T')[0]) {
+                    const salida = new Date(fecha);
+                    salida.setDate(salida.getDate() + 1);
+                    const salidaStr = salida.toISOString().split('T')[0];
+                    if (diasOcupados.includes(salidaStr)) {
+                        alert('No se puede reservar 1 día porque el siguiente está ocupado.');
+                        return;
+                    }
+                    fechaSalidaSeleccionada = salida;
+                    document.getElementById('fechaSalidaDisplay').value = formatearFecha(salida);
+                    document.getElementById('fechaSalidaInput').value = salidaStr;
+                    generarCalendario();
+                    calcularTotal();
+                    mostrarMensaje('Reservación de 1 noche configurada', 'info');
+                } else if (fecha < fechaEntradaSeleccionada) {
+                    fechaEntradaSeleccionada = fecha;
+                    document.getElementById('fechaEntradaDisplay').value = formatearFecha(fecha);
+                    document.getElementById('fechaEntradaInput').value = fechaStr;
+                    generarCalendario();
+                    calcularTotal();
+                } else {
+                    if (verificarRangoDisponible(fechaEntradaSeleccionada, fecha)) {
+                        fechaSalidaSeleccionada = fecha;
+                        document.getElementById('fechaSalidaDisplay').value = formatearFecha(fecha);
+                        document.getElementById('fechaSalidaInput').value = fechaStr;
+                        const noches = Math.ceil((fecha - fechaEntradaSeleccionada) / (1000 * 60 * 60 * 24));
+                        if (noches > 1) mostrarMensaje(`Reservación de ${noches} noches configurada`, 'info');
+                        generarCalendario();
+                        calcularTotal();
+                    } else {
+                        alert('Hay días ocupados en el rango seleccionado.');
+                    }
+                }
+            } else {
+                fechaEntradaSeleccionada = fecha;
+                fechaSalidaSeleccionada = null;
+                document.getElementById('fechaEntradaDisplay').value = formatearFecha(fecha);
+                document.getElementById('fechaEntradaInput').value = fechaStr;
+                document.getElementById('fechaSalidaDisplay').value = '';
+                document.getElementById('fechaSalidaInput').value = '';
+                generarCalendario();
+                calcularTotal();
+            }
+        }
+
+        function verificarRangoDisponible(inicio, fin) {
+            let actual = new Date(inicio);
+            actual.setDate(actual.getDate() + 1);
+            while (actual < fin) {
+                if (diasOcupados.includes(actual.toISOString().split('T')[0])) return false;
+                actual.setDate(actual.getDate() + 1);
+            }
+            return true;
+        }
+
+        function formatearFecha(fecha) {
+            return fecha.toLocaleDateString('es-MX', { year: 'numeric', month: 'long', day: 'numeric' });
+        }
+
+        function cambiarMes(dir) {
+            mesActual += dir;
+            if (mesActual > 11) { mesActual = 0; anioActual++; }
+            if (mesActual < 0) { mesActual = 11; anioActual--; }
+            cargarDatosCalendario();
+        }
+
+        function mostrarMensaje(msg, tipo) {
+            const iconClass = tipo === 'success' ? 'fa-check-circle' : tipo === 'info' ? 'fa-info-circle' : 'fa-exclamation-circle';
+            const alert = document.createElement('div');
+            alert.className = `alert alert-${tipo} alert-dismissible fade show position-fixed top-0 start-50 translate-middle-x mt-3`;
+            alert.style.zIndex = '9999';
+            alert.innerHTML = `<i class="fas ${iconClass} me-2"></i>${msg}<button type="button" class="btn-close" data-bs-dismiss="alert"></button>`;
+            document.body.appendChild(alert);
+            setTimeout(() => alert.remove(), 3000);
+        }
+    </script>
+}

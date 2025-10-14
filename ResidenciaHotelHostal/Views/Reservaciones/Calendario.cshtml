@@ -1,0 +1,568 @@
+﻿@{
+    ViewData["Title"] = "Calendario de Reservaciones";
+}
+
+<div class="content-wrapper fade-in">
+    @Html.AntiForgeryToken()
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="auth-title">@ViewData["Title"]</h1>
+        <a asp-action="Create" class="btn btn-auth">
+            <i class="fas fa-plus me-2"></i>Nueva Reservación
+        </a>
+    </div>
+
+    <!-- Filtros -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <div class="row g-3">
+                <!-- Filtro por Estado -->
+                <div class="col-md-3">
+                    <label for="filtroEstado" class="form-label fw-bold">
+                        <i class="fas fa-filter me-1"></i> Filtrar por Estado
+                    </label>
+                    <select id="filtroEstado" class="form-select" onchange="aplicarFiltros()">
+                        <option value="">Todos los estados</option>
+                        <option value="Pendiente">Pendiente</option>
+                        <option value="Confirmada">Confirmada</option>
+                        <option value="CheckIn">Check-In</option>
+                        <option value="Completada">Completada</option>
+                        <option value="Cancelada">Cancelada</option>
+                    </select>
+                </div>
+
+                <!-- Filtro por Tipo de Habitación -->
+                <div class="col-md-3">
+                    <label for="filtroTipo" class="form-label fw-bold">
+                        <i class="fas fa-door-closed me-1"></i> Tipo de Habitación
+                    </label>
+                    <select id="filtroTipo" class="form-select" onchange="aplicarFiltros()">
+                        <option value="">Todos los tipos</option>
+                        <!-- Se llenará dinámicamente -->
+                    </select>
+                </div>
+
+                <!-- Filtro por Habitación Específica -->
+                <div class="col-md-3">
+                    <label for="filtroHabitacion" class="form-label fw-bold">
+                        <i class="fas fa-bed me-1"></i> Habitación
+                    </label>
+                    <select id="filtroHabitacion" class="form-select" onchange="aplicarFiltros()">
+                        <option value="">Todas las habitaciones</option>
+                        <!-- Se llenará dinámicamente -->
+                    </select>
+                </div>
+
+                <!-- Búsqueda por Huésped -->
+                <div class="col-md-3">
+                    <label for="filtroHuesped" class="form-label fw-bold">
+                        <i class="fas fa-user-search me-1"></i> Buscar Huésped
+                    </label>
+                    <input type="text" id="filtroHuesped" class="form-control"
+                           placeholder="Nombre del huésped..."
+                           onkeyup="aplicarFiltros()">
+                </div>
+            </div>
+
+            <!-- Botón para limpiar filtros -->
+            <div class="row mt-3">
+                <div class="col-12 d-flex align-items-center">
+                    <button class="btn btn-sm btn-outline-secondary" onclick="limpiarFiltros()">
+                        <i class="fas fa-times-circle me-1"></i> Limpiar Filtros
+                    </button>
+                    <span id="contadorResultados" class="ms-3 text-muted fw-bold"></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Leyenda de colores -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-body py-2">
+            <div class="d-flex gap-4 flex-wrap align-items-center">
+                <span class="fw-bold text-muted me-2">
+                    <i class="fas fa-palette me-1"></i> Leyenda:
+                </span>
+                <span>
+                    <span class="badge bg-warning text-dark">
+                        <i class="fas fa-clock me-1"></i>Pendiente
+                    </span>
+                </span>
+                <span>
+                    <span class="badge bg-success">
+                        <i class="fas fa-check-circle me-1"></i>Confirmada
+                    </span>
+                </span>
+                <span>
+                    <span class="badge bg-primary">
+                        <i class="fas fa-sign-in-alt me-1"></i>Check-In
+                    </span>
+                </span>
+                <span>
+                    <span class="badge bg-secondary">
+                        <i class="fas fa-check-double me-1"></i>Completada
+                    </span>
+                </span>
+                <span>
+                    <span class="badge bg-danger">
+                        <i class="fas fa-times-circle me-1"></i>Cancelada
+                    </span>
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Contenedor del calendario -->
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <div id="calendar"></div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal para detalles de reservación -->
+<div class="modal fade" id="modalDetalles" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-verde-claro text-white">
+                <h5 class="modal-title">
+                    <i class="fas fa-info-circle me-2"></i>Detalles de la Reservación
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="detallesContenido">
+                <!-- Se llenará con JavaScript -->
+            </div>
+            <div class="modal-footer">
+                <div class="me-auto" id="botonesEstado">
+                    <!-- Botones de cambio de estado se generarán aquí -->
+                </div>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    <i class="fas fa-times me-1"></i>Cerrar
+                </button>
+                <a id="btnEditar" href="#" class="btn btn-casa-verde">
+                    <i class="fas fa-edit me-1"></i>Editar
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <!-- FullCalendar CSS y JS -->
+    <link href='https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/main.min.css' rel='stylesheet' />
+    <script src='https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.js'></script>
+
+    <script>
+        let calendar;
+        let todosLosEventos = []; // Almacenar todos los eventos sin filtrar
+        let tiposHabitacion = new Set();
+        let habitaciones = [];
+
+        document.addEventListener('DOMContentLoaded', function() {
+            // Cargar tipos de habitación y habitaciones para los filtros
+            cargarDatosFiltros();
+
+            var calendarEl = document.getElementById('calendar');
+            calendar = new FullCalendar.Calendar(calendarEl, {
+                initialView: 'dayGridMonth',
+                locale: 'es',
+                headerToolbar: {
+                    left: 'prev,next today',
+                    center: 'title',
+                    right: 'dayGridMonth,timeGridWeek,listMonth'
+                },
+                buttonText: {
+                    today: 'Hoy',
+                    month: 'Mes',
+                    week: 'Semana',
+                    list: 'Lista'
+                },
+                height: 'auto',
+
+                // Cargar eventos (reservaciones)
+                events: function(fetchInfo, successCallback, failureCallback) {
+                    var start = fetchInfo.startStr;
+                    var end = fetchInfo.endStr;
+
+                    fetch(`@Url.Action("ObtenerEventosCalendario")?start=${start}&end=${end}`)
+                        .then(response => response.json())
+                        .then(data => {
+                            // Almacenar todos los eventos
+                            todosLosEventos = data.map(evento => ({
+                                id: evento.id,
+                                title: evento.title + ' (Hab. ' + evento.extendedProps.habitacion + ')',
+                                start: evento.start,
+                                end: evento.end,
+                                backgroundColor: evento.backgroundColor,
+                                borderColor: evento.borderColor,
+                                extendedProps: evento.extendedProps
+                            }));
+
+                            // Aplicar filtros inmediatamente
+                            var eventosFiltrados = aplicarFiltrosAEventos(todosLosEventos);
+                            successCallback(eventosFiltrados);
+                            actualizarContador(eventosFiltrados.length, todosLosEventos.length);
+                        })
+                        .catch(error => failureCallback(error));
+                },
+
+                // Al hacer clic en un evento
+                eventClick: function(info) {
+                    mostrarDetallesReservacion(info);
+                },
+
+                // Tooltip al pasar el mouse
+                eventDidMount: function(info) {
+                    var props = info.event.extendedProps;
+                    info.el.title = `${props.huespedNombre}\nTel: ${props.telefono}\n${props.personas} personas`;
+                }
+            });
+
+            calendar.render();
+        });
+
+        // Cargar datos para los filtros
+        function cargarDatosFiltros() {
+            // Cargar tipos de habitación
+            fetch('@Url.Action("ObtenerTiposHabitacion")')
+                .then(response => response.json())
+                .then(data => {
+                    var selectTipo = document.getElementById('filtroTipo');
+                    data.forEach(tipo => {
+                        var option = document.createElement('option');
+                        option.value = tipo;
+                        option.textContent = tipo;
+                        selectTipo.appendChild(option);
+                    });
+                });
+
+            // Cargar habitaciones
+            fetch('@Url.Action("ObtenerRecursosHabitaciones")')
+                .then(response => response.json())
+                .then(data => {
+                    habitaciones = data;
+                    var selectHab = document.getElementById('filtroHabitacion');
+                    data.forEach(hab => {
+                        var option = document.createElement('option');
+                        option.value = hab.id;
+                        option.textContent = hab.title;
+                        selectHab.appendChild(option);
+                    });
+                });
+        }
+
+        // Aplicar filtros a los eventos
+        function aplicarFiltrosAEventos(eventos) {
+            var filtroEstado = document.getElementById('filtroEstado').value;
+            var filtroTipo = document.getElementById('filtroTipo').value;
+            var filtroHabitacion = document.getElementById('filtroHabitacion').value;
+            var filtroHuesped = document.getElementById('filtroHuesped').value.toLowerCase();
+
+            return eventos.filter(evento => {
+                var props = evento.extendedProps;
+
+                // Filtro por estado
+                if (filtroEstado && props.estado !== filtroEstado) {
+                    return false;
+                }
+
+                // Filtro por tipo de habitación
+                if (filtroTipo) {
+                    var habitacion = habitaciones.find(h => h.id == props.habitacionId);
+                    if (habitacion && !habitacion.title.includes(filtroTipo)) {
+                        return false;
+                    }
+                }
+
+                // Filtro por habitación específica
+                if (filtroHabitacion && props.habitacionId != filtroHabitacion) {
+                    return false;
+                }
+
+                // Filtro por nombre de huésped
+                if (filtroHuesped && !props.huespedNombre.toLowerCase().includes(filtroHuesped)) {
+                    return false;
+                }
+
+                return true;
+            });
+        }
+
+        // Aplicar filtros y actualizar calendario
+        function aplicarFiltros() {
+            var eventosFiltrados = aplicarFiltrosAEventos(todosLosEventos);
+
+            // Limpiar eventos actuales
+            calendar.removeAllEvents();
+
+            // Agregar eventos filtrados
+            calendar.addEventSource(eventosFiltrados);
+
+            // Actualizar contador
+            actualizarContador(eventosFiltrados.length, todosLosEventos.length);
+        }
+
+        // Limpiar todos los filtros
+        function limpiarFiltros() {
+            document.getElementById('filtroEstado').value = '';
+            document.getElementById('filtroTipo').value = '';
+            document.getElementById('filtroHabitacion').value = '';
+            document.getElementById('filtroHuesped').value = '';
+
+            aplicarFiltros();
+        }
+
+        // Actualizar contador de resultados
+        function actualizarContador(mostrados, total) {
+            var contador = document.getElementById('contadorResultados');
+            if (mostrados === total) {
+                contador.innerHTML = `<i class="fas fa-calendar-check me-1"></i>Mostrando todas las reservaciones (${total})`;
+            } else {
+                contador.innerHTML = `<i class="fas fa-filter me-1"></i>Mostrando ${mostrados} de ${total} reservaciones`;
+            }
+        }
+
+        // Función para mostrar detalles de la reservación
+        function mostrarDetallesReservacion(info) {
+            var props = info.event.extendedProps;
+            var estadoActual = props.estado;
+
+            var contenido = `
+                <div class="row g-3">
+                    <div class="col-12">
+                        <p class="mb-2"><strong><i class="fas fa-user me-2 text-verde-principal"></i>Huésped:</strong> ${props.huespedNombre}</p>
+                        <p class="mb-2"><strong><i class="fas fa-phone me-2 text-verde-principal"></i>Teléfono:</strong> ${props.telefono}</p>
+                        <p class="mb-2"><strong><i class="fas fa-envelope me-2 text-verde-principal"></i>Correo:</strong> ${props.correo}</p>
+                        <p class="mb-2"><strong><i class="fas fa-bed me-2 text-verde-principal"></i>Habitación:</strong> ${props.habitacion}</p>
+                        <p class="mb-2"><strong><i class="fas fa-users me-2 text-verde-principal"></i>Personas:</strong> ${props.personas}</p>
+                        <p class="mb-2"><strong><i class="fas fa-calendar-check me-2 text-verde-principal"></i>Check-in:</strong> ${info.event.start.toLocaleDateString('es-MX')}</p>
+                        <p class="mb-2"><strong><i class="fas fa-calendar-times me-2 text-verde-principal"></i>Check-out:</strong> ${info.event.end.toLocaleDateString('es-MX')}</p>
+                        <p class="mb-0"><strong><i class="fas fa-info-circle me-2 text-verde-principal"></i>Estado:</strong> <span class="badge" style="background-color: ${info.event.backgroundColor}">${estadoActual}</span></p>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('detallesContenido').innerHTML = contenido;
+            document.getElementById('btnEditar').href = '@Url.Action("Edit")/' + info.event.id;
+
+            // Generar botones de cambio de estado según el estado actual
+            var botonesEstado = generarBotonesEstado(info.event.id, estadoActual);
+            document.getElementById('botonesEstado').innerHTML = botonesEstado;
+
+            var modal = new bootstrap.Modal(document.getElementById('modalDetalles'));
+            modal.show();
+        }
+
+        // Función para generar los botones de cambio de estado
+        function generarBotonesEstado(reservacionId, estadoActual) {
+            var botones = '';
+
+            switch(estadoActual) {
+                case 'Pendiente':
+                    botones += `<button class="btn btn-success btn-sm me-1" onclick="cambiarEstado(${reservacionId}, 'Confirmada')">
+                                    <i class="fas fa-check-circle me-1"></i> Confirmar
+                                </button>`;
+                    botones += `<button class="btn btn-danger btn-sm" onclick="cambiarEstado(${reservacionId}, 'Cancelada')">
+                                    <i class="fas fa-times-circle me-1"></i> Cancelar
+                                </button>`;
+                    break;
+
+                case 'Confirmada':
+                    // Botón de Check-In con modal de confirmación
+                    botones += `<button class="btn btn-primary btn-sm me-1" onclick="realizarCheckInRapido(${reservacionId})">
+                                    <i class="fas fa-door-open me-1"></i> Check-In
+                                </button>`;
+                    botones += `<button class="btn btn-warning btn-sm me-1" onclick="window.location.href='/CheckInOut/Index'">
+                                    <i class="fas fa-clipboard-list me-1"></i> Check-In Detallado
+                                </button>`;
+                    botones += `<button class="btn btn-danger btn-sm" onclick="cambiarEstado(${reservacionId}, 'Cancelada')">
+                                    <i class="fas fa-times-circle me-1"></i> Cancelar
+                                </button>`;
+                    break;
+
+                case 'CheckIn':
+                    // Botón de Check-Out con modal de confirmación
+                    botones += `<button class="btn btn-warning btn-sm me-1" onclick="realizarCheckOutRapido(${reservacionId})">
+                                    <i class="fas fa-door-closed me-1"></i> Check-Out
+                                </button>`;
+                    botones += `<button class="btn btn-info btn-sm" onclick="window.location.href='/CheckInOut/Index'">
+                                    <i class="fas fa-clipboard-list me-1"></i> Check-Out Detallado
+                                </button>`;
+                    break;
+
+                case 'Completada':
+                    botones += `<span class="text-muted">
+                                    <i class="fas fa-check-double me-1"></i>
+                                    Reservación completada
+                                </span>`;
+                    break;
+
+                case 'Cancelada':
+                    botones += `<span class="text-danger">
+                                    <i class="fas fa-times-circle me-1"></i>
+                                    Reservación cancelada
+                                </span>`;
+                    break;
+            }
+
+            return botones;
+        }
+
+
+        // Función para cambiar el estado de una reservación
+        function cambiarEstado(reservacionId, nuevoEstado) {
+            var mensaje = '';
+            switch(nuevoEstado) {
+                case 'Cancelada':
+                    mensaje = '¿Está seguro de que desea cancelar esta reservación?';
+                    break;
+                case 'CheckIn':
+                    mensaje = '¿El huésped ya realizó el check-in?';
+                    break;
+                case 'Completada':
+                    mensaje = '¿El huésped ya realizó el check-out?';
+                    break;
+                default:
+                    mensaje = `¿Desea cambiar el estado a ${nuevoEstado}?`;
+            }
+
+            if (!confirm(mensaje)) {
+                return;
+            }
+
+            var token = document.querySelector('input[name="__RequestVerificationToken"]');
+            var tokenValue = token ? token.value : '';
+
+            fetch('@Url.Action("CambiarEstado")', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'RequestVerificationToken': tokenValue
+                },
+                body: JSON.stringify({
+                    id: reservacionId,
+                    nuevoEstado: nuevoEstado
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    var modalEl = document.getElementById('modalDetalles');
+                    var modal = bootstrap.Modal.getInstance(modalEl);
+                    modal.hide();
+
+                    calendar.refetchEvents();
+                    mostrarMensaje('Estado actualizado correctamente', 'success');
+                } else {
+                    mostrarMensaje('Error: ' + data.mensaje, 'danger');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                mostrarMensaje('Error al cambiar el estado', 'danger');
+            });
+        }
+
+        function mostrarMensaje(mensaje, tipo) {
+            var iconClass = tipo === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle';
+            var alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${tipo} alert-dismissible fade show position-fixed top-0 start-50 translate-middle-x mt-3`;
+            alertDiv.style.zIndex = '9999';
+            alertDiv.innerHTML = `
+                <i class="fas ${iconClass} me-2"></i>${mensaje}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+            document.body.appendChild(alertDiv);
+
+            setTimeout(() => {
+                alertDiv.remove();
+            }, 3000);
+        }
+
+
+
+
+
+
+
+
+
+
+                // Función para realizar Check-In rápido
+        function realizarCheckInRapido(reservacionId) {
+            if (!confirm('¿Desea realizar el Check-In ahora?\n\nEsto marcará la habitación como OCUPADA.\n\nPara agregar observaciones, use "Check-In Detallado"')) {
+                return;
+            }
+
+            var token = document.querySelector('input[name="__RequestVerificationToken"]');
+            var tokenValue = token ? token.value : '';
+
+            fetch('/Reservaciones/CheckInRapido', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'RequestVerificationToken': tokenValue
+                },
+                body: JSON.stringify({
+                    id: reservacionId
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    var modalEl = document.getElementById('modalDetalles');
+                    var modal = bootstrap.Modal.getInstance(modalEl);
+                    if (modal) modal.hide();
+
+                    calendar.refetchEvents();
+                    mostrarMensaje(data.mensaje, 'success');
+                } else {
+                    mostrarMensaje('Error: ' + data.mensaje, 'danger');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                mostrarMensaje('Error al realizar el check-in', 'danger');
+            });
+        }
+
+        // Función para realizar Check-Out rápido
+        function realizarCheckOutRapido(reservacionId) {
+            if (!confirm('¿Desea realizar el Check-Out ahora?\n\nEsto marcará la habitación como DISPONIBLE.\n\nPara agregar observaciones de salida, use "Check-Out Detallado"')) {
+                return;
+            }
+
+            var token = document.querySelector('input[name="__RequestVerificationToken"]');
+            var tokenValue = token ? token.value : '';
+
+            fetch('/Reservaciones/CheckOutRapido', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'RequestVerificationToken': tokenValue
+                },
+                body: JSON.stringify({
+                    id: reservacionId
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    var modalEl = document.getElementById('modalDetalles');
+                    var modal = bootstrap.Modal.getInstance(modalEl);
+                    if (modal) modal.hide();
+
+                    calendar.refetchEvents();
+                    mostrarMensaje(data.mensaje, 'success');
+                } else {
+                    mostrarMensaje('Error: ' + data.mensaje, 'danger');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                mostrarMensaje('Error al realizar el check-out', 'danger');
+            });
+        }
+    </script>
+}
